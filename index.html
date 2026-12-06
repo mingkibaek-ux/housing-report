@@ -137,7 +137,11 @@ function build(){
   const cx=D.complex.filter(c=>c['시도']===sido&&c['단위']===unit).sort((a,b)=>b['모집공고일'].localeCompare(a['모집공고일']));
   const years=[...new Set(D.meta['인구기준'].map(y=>y.slice(0,4)))].reverse();
   const miss=c=>c['1순위_평균경쟁률']!=null&&c['1순위_평균경쟁률']<1;
-  const supY=years.map(y=>{const g=cx.filter(c=>c['연도']===y);return{y,n:g.length,sup:g.reduce((s,c)=>s+(c['총공급세대']||0),0),tsup:g.filter(c=>bjds.includes(c['법정동'])).reduce((s,c)=>s+(c['총공급세대']||0),0),sr:g.filter(miss).reduce((s,c)=>s+(c['총공급세대']||0),0)}});
+  const gmB=gmap(),guT=gmB[dong]||'',u0=unit.replace(/시$/,'');
+  const cxGu=c=>{const t=String(c['시군구']||'').replace(/\s/g,'');const g=t.startsWith(unit)?t.slice(unit.length):t.startsWith(u0)?t.slice(u0.length):'';if(/구$/.test(g))return g;
+    for(const h of reg['법정동'][c['법정동']]||[]){const x=gmB[h]||gmB[String(h).replace(/·/g,'.')];if(x)return x}return ''};
+  cx.forEach(c=>c._gu=cxGu(c));
+  const supY=years.map(y=>{const g=cx.filter(c=>c['연도']===y);return{y,n:g.length,sup:g.reduce((s,c)=>s+(c['총공급세대']||0),0),tsup:g.filter(c=>bjds.includes(c['법정동'])).reduce((s,c)=>s+(c['총공급세대']||0),0),sr:g.filter(miss).reduce((s,c)=>s+(c['총공급세대']||0),0),gsup:g.filter(c=>guT&&c._gu===guT).reduce((s,c)=>s+(c['총공급세대']||0),0)}});
   const un=D.unsold.filter(r=>r['시도']===sido&&r['단위']===unit).sort((a,b)=>a['기준월'].localeCompare(b['기준월']));
   const unS=D.unsold.filter(r=>r['시도']===sido&&r['단위']==='계');
   const unL=un.at(-1)?.['기준월'];
@@ -147,7 +151,7 @@ function build(){
   const inD=(d,y)=>cx.filter(c=>(c['법정동']||'미상')===d&&c['연도']===y),sm=a=>a.reduce((s,c)=>s+(c['총공급세대']||0),0);
   const mat=dongs.map(d=>({d,hi:bjds.includes(d),v:years.map(y=>sm(inD(d,y))),vr:years.map(y=>sm(inD(d,y).filter(miss)))})).map(r=>({...r,t:r.v.reduce((a,b)=>a+b,0),tr:r.vr.reduce((a,b)=>a+b,0)})).sort((a,b)=>(b.hi-a.hi)||(b.t-a.t)||a.d.localeCompare(b.d,'ko'));
   const matS=mat.filter(r=>r.hi||r.t>0);
-  return S={sido,unit,dong,gd,hasGu,bjds,hd,yms,rows,tot,cx,years,supY,un,unS,unYm,unRow,mat,matS};
+  return S={sido,unit,dong,gd,hasGu,guT,bjds,hd,yms,rows,tot,cx,years,supY,un,unS,unYm,unRow,mat,matS};
 }
 
 // ---------------- 보고서 모델: 화면과 워드가 같은 내용을 씀 ----------------
@@ -179,6 +183,8 @@ function report(){
   const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chg(tv[yA]['세대수'],tv[yZ]['세대수'])}함`
               :tg&&tv[yA]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명, 세대수는 ${fmt(tv[yA]['세대수'])}세대임(행정구역 개편으로 ${ymT(yZ)}과 비교 불가)`:`■ 대상지 ${dn} 인구 자료가 없음`;
   const dLine=tsup5?`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
+  const gsup5=s.supY.reduce((a,b)=>a+b.gsup,0),gn=s.cx.filter(c=>c._gu===s.guT).length;
+  const gLine=gsup5?`■ 대상지가 속한 ${s.guT}에서는 같은 기간 ${gn}개 단지 ${fmt(gsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(gsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 ${s.guT}에서는 같은 기간 분양세대가 없음(0세대)`;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
     if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
@@ -192,9 +198,9 @@ function report(){
        chartNotes:[],chartSrc:SRC.pop,
        tables:[popTable('인구','1) 행정동별 인구',[]),popTable('세대수','2) 행정동별 세대수',[])]},
       {h:`2. ${s.unit} 분양현황`,
-       lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,dLine,uLine()],
-       charts:[{id:3,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true}],
-       chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`],chartSrc:SRC.sup+', '+SRC.uns,
+       lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,...(s.guT?[gLine]:[]),dLine,uLine()],
+       charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
+       chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
        tables:[
         {title:'2.1. 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급평단가(만원)','1순위 경쟁률'],ws:[0.8,0.85,2.35,2.25,0.95,0.85,1.0,1.0],lc:4,merge:5,yTo:2,plain:true,wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
@@ -204,7 +210,7 @@ function report(){
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
          notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
         {title:'2.3. 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
-         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:['주1) 미분양은 시군구 단위로만 공표됨'],src:SRC.uns}]}
+         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[s.guT?`주1) 미분양은 시군구 단위로만 공표됨(${s.unit} 내 일반구 단위 미공표)`:'주1) 미분양은 시군구 단위로만 공표됨'],src:SRC.uns}]}
     ]};
 }
 const cellTxt=v=>v===''?'':v==null?'-':typeof v==='number'?(Number.isInteger(v)?fmt(v):fmt(v,2)):typeof v==='object'?cp(v).map(p=>p[0]).join(''):String(v);
@@ -227,13 +233,13 @@ function render(){
     [`인구 ${ymL(y0)} · ${s.gd}`,dp==null?'-':fmt(dp)+'명',`${ymL(yN)} 대비 <span class="${cl(pc)}">${sgn(pc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['인구'])}명 (<span class="${cl(cpc)}">${sgn(cpc)}</span>)`],
     [`세대수 ${ymL(y0)} · ${s.gd}`,dh==null?'-':fmt(dh),`${ymL(yN)} 대비 <span class="${cl(hc)}">${sgn(hc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['세대수'])}세대 (<span class="${cl(chc)}">${sgn(chc)}</span>)`],
     [`분양세대 '22~ · 포함 법정동*`,fmt(tsup5),`포함 법정동* 합계`,`${esc(s.unit)} ${fmt(sup5)}세대 · ${s.cx.length}개 단지`],
-    [`미분양 ${s.unYm[0]?`'${s.unYm[0].slice(2,4)}.${s.unYm[0].slice(4)}`:''} · ${s.unit} 전체`,uNow==null?'-':fmt(uNow)+'호',uPrev!=null?`전년말 ${fmt(uPrev)}호 대비 <span class="${uNow<=uPrev?'up':'dn'}">${uPrev?sgn(pct(uNow,uPrev)):'변동 없음'}</span>`:'',`읍면동 미공표`]
+    [`미분양 ${s.unYm[0]?`'${s.unYm[0].slice(2,4)}.${s.unYm[0].slice(4)}`:''} · ${s.unit} 전체`,uNow==null?'-':fmt(uNow)+'호',uPrev!=null?`전년말 ${fmt(uPrev)}호 대비 <span class="${uNow<=uPrev?'up':'dn'}">${uPrev?sgn(pct(uNow,uPrev)):'변동 없음'}</span>`:'',(s.guT?`구·읍면동 미공표`:`읍면동 미공표`)]
   ].map(([k,v,d,sub])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="d">${d}</div><div class="sub">${sub}</div></div>`).join('');
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
   const T=t=>t.rows.length?`<div class="scroll"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>{const off=r.cont?(t.merge||0):0;
     const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${r.c.map((v,k)=>{const i=k+off,rs=!r.cont&&t.merge&&i<t.merge&&r.span>1?` rowspan="${r.span}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<t.merge?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
-  const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span><span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span></div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
+  const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
   $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
     <div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}
     ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${T(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
@@ -248,7 +254,7 @@ function axis(lo,hi,fl,fh,zero){
   if(mn<=0){mn=0;st=niceStep(hi/fh/4);mx=Math.max(st*2,Math.ceil(hi/fh/st)*st)}
   else mx=Math.max(mn+st*2,Math.ceil((hi+(1-fh)*tot)/st)*st);
   const ticks=[];for(let v=mn;v<=mx+st/2;v+=st)ticks.push(v);return{min:mn,max:mx,step:st,ticks}}
-function axes(c){const bv=c.bars.filter(x=>x!=null),lv=c.line.filter(x=>x!=null);
+function axes(c){const bv=c.bars.filter(x=>x!=null),lv=(c.line||[]).filter(x=>x!=null);
   return{BA:axis(Math.min(...bv),Math.max(...bv),c.barZero?0:.1,c.barZero?.58:.55,c.barZero),LA:lv.length?axis(Math.min(...lv),Math.max(...lv),.72,.9):axis(0,1,0,1,true)}}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const figs=new Map();
@@ -258,11 +264,12 @@ function paint(svg){const c=figs.get(svg);if(!c)return;const W=svg.clientWidth,H
   const k=v=>sm?(v>=1e4?fmt(v/1e4,1)+'만':fmt(v)):fmt(v);
   const yB=v=>T+ih-(v-BA.min)/(BA.max-BA.min)*ih,yL=v=>T+ih-(v-LA.min)/(LA.max-LA.min)*ih;let g='';
   BA.ticks.forEach(v=>{const y=yB(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${css('--grid')}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
-  LA.ticks.forEach(v=>{g+=`<text x="${W-Rr+6}" y="${yL(v)+4}" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
+  if(c.line)LA.ticks.forEach(v=>{g+=`<text x="${W-Rr+6}" y="${yL(v)+4}" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
   const bl=[];
   c.bars.forEach((v,i)=>{const x=L+i*bw,h=Math.max(2,T+ih-yB(v??BA.min));const inside=h>34;bl[i]=inside?T+ih-8:T+ih-h-6;
     g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/><text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${inside?'#fff':css('--ink')}">${k(v??0)}</text>
     <text x="${x+bw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${esc(c.labels[i])}</text>`});
+  if(!c.line){svg.innerHTML=g;return}
   const pts=c.line.map((v,i)=>v==null?null:[L+i*bw+bw/2,yL(v)]);
   g+=`<path d="${pts.map((p,i)=>p?(i&&pts[i-1]?'L':'M')+p.join(','):'').join('')}" fill="none" stroke="${css(c.gray?'--gray':'--red')}" stroke-width="2.4"/>`;
   pts.forEach((p,i)=>{if(!p)return;let ty=p[1]-10;if(Math.abs(ty-bl[i])<16)ty=p[1]+20;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${css('--bg')}" stroke="${css(c.gray?'--gray':'--red')}" stroke-width="2.4"/><text x="${p[0]}" y="${ty}" text-anchor="middle" font-size="12" font-weight="700" fill="${css(c.gray?'--ink':'--red')}" stroke="${css('--bg')}" stroke-width="3" paint-order="stroke">${k(c.line[i])}</text>`});
@@ -296,7 +303,7 @@ const num=v=>typeof v==='string'&&/^-?[\d,]+(\.\d+)?$/.test(v)?Number(v.replace(
 
 // 지역인구 및 공급.xlsx — 화면·워드와 같은 표 + 그래프 데이터
 $('#bXls').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
-  R.secs.forEach(sec=>{sec.charts.forEach(c=>sheet(wb,`그래프${c.id}_${c.title||sec.h.replace(/^\d\.\s*/,'')}`.replace(/[\\/?*\[\]:]/g,''),['구분',c.barName,c.lineName],c.labels.map((l,i)=>[l,c.bars[i],c.line[i]]),sec.chartSrc));
+  R.secs.forEach(sec=>{sec.charts.forEach(c=>sheet(wb,`그래프${c.id}_${c.title||sec.h.replace(/^\d\.\s*/,'')}`.replace(/[\\/?*\[\]:]/g,''),['구분',c.barName,...(c.line?[c.lineName]:[])],c.labels.map((l,i)=>[l,c.bars[i],...(c.line?[c.line[i]]:[])]),sec.chartSrc));
     sec.tables.forEach(t=>sheetT(wb,t))});
   await save(fname('xlsx'),new Blob([await wb.xlsx.writeBuffer()]))}));
 
@@ -325,13 +332,13 @@ function chartXml(c){const {BA,LA}=axes(c),n=c.labels.length,col=(L)=>`Sheet1!$$
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${c.title?`<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>${rpr(1000,"000000",true)}</a:pPr><a:r><a:rPr lang="ko-KR" sz="1000" b="1"><a:latin typeface="${F}"/><a:ea typeface="${F}"/></a:rPr><a:t>${xe(c.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`:'<c:autoTitleDeleted val="1"/>'}<c:plotArea><c:layout/>
 <c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser><c:gapWidth val="${c.small?30:90}"/><c:axId val="5101"/><c:axId val="5102"/></c:barChart>
-<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f>${strCache([c.lineName])}</c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill></a:ln></c:spPr></c:marker>${dl('t',c.gray?'404040':'C8341F',true)}${cat}<c:val><c:numRef><c:f>${col('C')}</c:f>${numCache(c.line)}</c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="5103"/><c:axId val="5104"/></c:lineChart>
+${c.line?`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f>${strCache([c.lineName])}</c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill></a:ln></c:spPr></c:marker>${dl('t',c.gray?'404040':'C8341F',true)}${cat}<c:val><c:numRef><c:f>${col('C')}</c:f>${numCache(c.line)}</c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="5103"/><c:axId val="5104"/></c:lineChart>`:''}
 <c:catAx><c:axId val="5101"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>${txPr(900,'404040')}<c:crossAx val="5102"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
 ${valAx(5102,5101,'l',BA,true,'autoZero')}
-<c:catAx><c:axId val="5103"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="5104"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
-${valAx(5104,5103,'r',LA,false,'max')}
+${c.line?`<c:catAx><c:axId val="5103"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="5104"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
+${valAx(5104,5103,'r',LA,false,'max')}`:''}
 <c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:plotArea><c:legend><c:legendPos val="t"/><c:overlay val="0"/>${txPr(900,'404040')}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>${txPr(900)}<c:externalData r:id="rId1"><c:autoUpdate val="0"/></c:externalData></c:chartSpace>`}
-async function chartBook(X,c){const wb=new X.Workbook(),ws=wb.addWorksheet('Sheet1');ws.addRow(['구분',c.barName,c.lineName]);c.labels.forEach((l,i)=>ws.addRow([l,c.bars[i]??null,c.line[i]??null]));return new Uint8Array(await wb.xlsx.writeBuffer())}
+async function chartBook(X,c){const wb=new X.Workbook(),ws=wb.addWorksheet('Sheet1');ws.addRow(['구분',c.barName,...(c.line?[c.lineName]:[])]);c.labels.forEach((l,i)=>ws.addRow([l,c.bars[i]??null,...(c.line?[c.line[i]??null]:[])]));return new Uint8Array(await wb.xlsx.writeBuffer())}
 const chartRun=(rid,id,cx,cy)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${900+id}" name="차트 ${id}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${rid}"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 const chartPara=runs=>`<w:p><w:pPr><w:keepNext/><w:spacing w:after="40"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
 
