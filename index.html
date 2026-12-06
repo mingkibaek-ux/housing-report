@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인구 및 분양현황 5개년 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 증권사 검토보고서 부록 — ■ 개조식 문장, 그래프, 표, 출처. 장식 없음.
+   IDEA: 화면이 곧 내려받는 워드 보고서. 같은 보고서 모델로 화면과 워드를 함께 만든다.
+   PICTURE: 절마다 이중축 그래프 하나(막대=왼쪽 축, 선=오른쪽 축).
+   COLOUR/TYPE: 하나 청록 #009999 한 색 + 미분양 선만 붉은색. Noto Sans KR, 본문 16px·표 14px.
+   LAYOUT: 상단(지역 선택 좌 / 다운로드 우) → 지표 4개 → 1. 인구 및 세대수 → 2. 분양현황. 문서 폭 960px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1514);--ink:light-dark(#141a19,#e7eeed);--mute:light-dark(#5b6766,#9aa9a7);--line:light-dark(#d9e1e0,#2a3533);--grid:light-dark(#e6e6e6,#26302e);--tl:light-dark(#009999,#2fc2bd);--sub:light-dark(#ededed,#1d2624);--hi:light-dark(#e6f5f4,#16302e);--red:light-dark(#c8341f,#ff7a63);--good:light-dark(#d62828,#ff6b6b);--bad:light-dark(#1f5fbf,#6ea8ff);--gray:light-dark(#8a8a8a,#a9b2b0);--neg:light-dark(#d00000,#ff6b6b);--yel:light-dark(#fff2cc,#3a3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.doc{max-width:960px;margin:0 auto}
+.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.sel,.dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-weight:700;font-size:16px;margin-right:6px}.brand b{color:var(--tl)}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-offset:1px}
+.dl button{background:var(--tl);color:#fff;border-color:var(--tl);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:6px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18)}.dl button b{font-size:15px;letter-spacing:.02em}.dl button b::before{content:'↓ '}.dl button small{font-size:11.5px;opacity:.9}.dl button:hover{filter:brightness(1.08)}.dl button:disabled{opacity:.55;cursor:wait}
+#msg{font-size:13px;color:var(--mute);flex-basis:100%;min-height:1em}
+</style>
+<header class="top"><div class="wrap">
+  <div class="sel">
+    <span class="brand"><b>■</b> 인구 및 분양현황 5개년 분석</span>
+    <select id="sSido" aria-label="시도"></select>
+    <select id="sUnit" aria-label="시군구"></select>
+    <select id="sDong" aria-label="대상지 행정동"></select>
+  </div>
+  <div class="dl">
+    <button id="bDoc" type="button"><b>Download</b><small>인구및분양_하나증권.docx</small></button>
+    <button id="bXls" type="button"><b>Download</b><small>인구및분양_하나증권.xlsx</small></button>
+    <button id="bAll" type="button"><b>Download</b><small>데이터전체.xlsx</small></button>
+  </div>
+  <div id="msg" role="status">데이터를 불러오는 중…</div>
+</div></header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.kpi{padding:14px 16px 6px 0}.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line)}
+.kpi .v{font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.1}.kpi .k{font-size:13px;color:var(--mute)}.kpi .d{font-size:14px}.kpi .sub{font-size:12.5px;color:var(--mute);margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
+.up{color:var(--good)}.dn{color:var(--bad)}.kfoot{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0;border-left:0}}
+</style>
+<section class="band"><div class="wrap">
+  <p class="mute" id="where" style="margin:0 0 8px">대상지</p>
+  <div class="kpis" id="kpis"></div>
+  <p class="kfoot" id="kfoot"></p>
+</div></section>
+
+<style>
+.doc h1{font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;line-height:1.2}
+.doc h2{font-size:22px;margin:34px 0 10px;line-height:1.2}.doc h2:first-child{margin-top:0}
+.doc h3{font-size:16px;margin:22px 0 6px}
+.doc p.b{margin:0 0 6px}
+.figs{display:grid;gap:18px;margin:14px 0 4px}.figs.n2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.figs.n2{grid-template-columns:minmax(0,1fr)}}.ft{text-align:center;font-weight:700;font-size:14px;margin-bottom:2px}
+.fig{position:relative;height:300px;margin:4px 0 0;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}.legend i.ln{height:3px;width:18px;vertical-align:3px;background:var(--red)}.legend i.ln.g{background:var(--gray)}td .neg{color:var(--neg);font-weight:700}
+.note,.src{font-size:13px;color:var(--mute);margin:4px 0 0}.src{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 8px;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
+td+td,th+th{border-left:1px solid var(--ink)}
+th{background:var(--tl);color:#fff;font-weight:500;text-align:center;white-space:normal}
+td.l{text-align:left;background:var(--sub)}td.lp{text-align:left}td.w{white-space:normal}
+tr.hi td{background:var(--sub);font-weight:700}tr.y td,tr.y td.l,td.yc,td.l.yc{background:var(--yel);font-weight:700}tr.bo td{font-weight:700}
+@media(max-width:600px){table{font-size:12.5px}th,td{padding:4px 5px}}
+</style>
+<main class="band" style="border-top:1px solid var(--line)"><div class="doc" id="doc"></div></main>
+
+<footer class="band" style="border-top:1px solid var(--line);font-size:13px"><div class="wrap mute" id="foot"></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=0)=>v==null||isNaN(v)?'-':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(a,b)=>b?((a/b-1)*100):null;
+const sgn=v=>v==null?'-':(v>0?'+':'')+fmt(v,1)+'%';
+const ymL=ym=>ym.slice(4)==='12'&&ym!==LASTPOP?`'${ym.slice(2,4)}`:`'${ym.slice(2,4)}.${ym.slice(4)}`;
+let D={},LASTPOP='',S={},R=null;
+const msg=t=>{$('#msg').textContent=t};
+
+// ---------------- 데이터 로드·선택 ----------------
+async function load(){
+  const names=['meta','regions','pop','complex','unsold','sipyung'];let got=0;
+  const res=await Promise.all(names.map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()}).then(j=>{got++;msg(`데이터 불러오는 중 ${got}/${names.length}`);return j})));
+  names.forEach((n,i)=>D[n]=res[i]);
+  LASTPOP=D.meta['인구기준'].at(-1);
+  const ORDER=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
+  fill($('#sSido'),ORDER.filter(x=>D.regions[x]).concat(Object.keys(D.regions).filter(x=>!ORDER.includes(x))));
+  let init={sido:'강원',unit:'원주시',dong:'단구동'};
+  try{const s=JSON.parse(localStorage.getItem('sel')||'null');if(s&&D.regions[s.sido]?.[s.unit])init=s}catch(e){}
+  $('#sSido').value=init.sido;onSido(init.unit,init.dong);
+  msg(`기준: 인구 ${ymL(LASTPOP)} · 미분양 '${D.meta['미분양최신'].slice(2,4)}.${D.meta['미분양최신'].slice(4)} · 청약 ${D.meta['공급최신']} · 매월 1회 갱신`);
+  $('#foot').textContent=`자료: 행정안전부 주민등록 인구, 한국부동산원 청약홈, 국토교통부 미분양주택현황(KOSIS), ${D.meta['시평']}. 법정동↔행정동 연계는 국가데이터처 법정동 연계정보. 매월 1회 자동 갱신.`;
+}
+function fill(sel,arr){sel.innerHTML=arr.map(v=>`<option>${esc(v)}</option>`).join('')}
+function onSido(u,d){const units=Object.keys(D.regions[$('#sSido').value]).sort((a,b)=>a.localeCompare(b,'ko'));fill($('#sUnit'),units);$('#sUnit').value=u&&units.includes(u)?u:units[0];onUnit(d)}
+function onUnit(d){const sd=$('#sSido').value,u=$('#sUnit').value,pr=D.pop.filter(r=>r['시도']===sd&&r['단위']===u);
+  let dongs=[...new Set(pr.filter(r=>r['기준']===LASTPOP).map(r=>r['행정동']))];if(!dongs.length)dongs=[...new Set(pr.map(r=>r['행정동']))];
+  if(!dongs.length)dongs=Object.keys(D.regions[sd][u]['법정동']);dongs.sort((a,b)=>a.localeCompare(b,'ko'));
+  fill($('#sDong'),dongs);$('#sDong').value=d&&dongs.includes(d)?d:dongs[0];render()}
+$('#sSido').addEventListener('change',()=>onSido());
+$('#sUnit').addEventListener('change',()=>onUnit());
+$('#sDong').addEventListener('change',render);
+
+function build(){
+  const sido=$('#sSido').value,unit=$('#sUnit').value,dong=$('#sDong').value;
+  const reg=D.regions[sido][unit];const nz=n=>String(n).replace(/제(\d+동)$/,'$1').replace(/·/g,'.');
+  const bjds=Object.entries(reg['법정동']).filter(([b,hs])=>hs.some(h=>{const x=String(h).replace(/·/g,'.');return x===dong||x===nz(dong)})).map(([b])=>b).sort((a,b)=>a.localeCompare(b,'ko'));
+  const hd=new Set([dong]);
+  const yms=D.meta['인구기준'].slice().reverse();               // 최근연도 왼쪽
+  const pr=D.pop.filter(r=>r['시도']===sido&&r['단위']===unit);
+  const byD={};pr.forEach(r=>{(byD[r['행정동']]??={})[r['기준']]=r});
+  const y0=yms[0],yN=yms.at(-1),yy=y=>`'${y.slice(2,4)}`;
+  const note=v=>{const have=yms.filter(y=>v[y]);if(have.length===yms.length)return '';
+    if(!v[yN]&&v[y0])return `행정구역 개편: ${yy(have.at(-1))}부터 집계`;if(v[yN]&&!v[y0])return `행정구역 개편: ${yy(have[0])}까지 집계(이후 통합·변경)`;return '행정구역 개편: 일부 시점 미집계'};
+  const rows=Object.entries(byD).map(([n,v])=>({n,v,hi:n===dong,note:note(v)}));
+  rows.sort((a,b)=>(b.hi-a.hi)||((b.v[y0]?.['인구']||0)-(a.v[y0]?.['인구']||0)));
+  const tot={};yms.forEach(y=>{tot[y]={인구:0,세대수:0};rows.forEach(r=>{tot[y]['인구']+=r.v[y]?.['인구']||0;tot[y]['세대수']+=r.v[y]?.['세대수']||0})});
+  const cx=D.complex.filter(c=>c['시도']===sido&&c['단위']===unit).sort((a,b)=>b['모집공고일'].localeCompare(a['모집공고일']));
+  const years=[...new Set(D.meta['인구기준'].map(y=>y.slice(0,4)))].reverse();
+  const miss=c=>c['1순위_평균경쟁률']!=null&&c['1순위_평균경쟁률']<1;
+  const supY=years.map(y=>{const g=cx.filter(c=>c['연도']===y);return{y,n:g.length,sup:g.reduce((s,c)=>s+(c['총공급세대']||0),0),tsup:g.filter(c=>bjds.includes(c['법정동'])).reduce((s,c)=>s+(c['총공급세대']||0),0),sr:g.filter(miss).reduce((s,c)=>s+(c['총공급세대']||0),0)}});
+  const un=D.unsold.filter(r=>r['시도']===sido&&r['단위']===unit).sort((a,b)=>a['기준월'].localeCompare(b['기준월']));
+  const unS=D.unsold.filter(r=>r['시도']===sido&&r['단위']==='계');
+  const unL=un.at(-1)?.['기준월'];
+  const unYm=[unL,...years.slice(1).map(y=>y+'12')].filter(Boolean);
+  const unRow=arr=>unYm.map(ym=>arr.find(r=>r['기준월']===ym)?.['미분양']);
+  const dongs=[...new Set([...Object.keys(reg['법정동']),...cx.map(c=>c['법정동']||'미상')])];
+  const inD=(d,y)=>cx.filter(c=>(c['법정동']||'미상')===d&&c['연도']===y),sm=a=>a.reduce((s,c)=>s+(c['총공급세대']||0),0);
+  const mat=dongs.map(d=>({d,hi:bjds.includes(d),v:years.map(y=>sm(inD(d,y))),vr:years.map(y=>sm(inD(d,y).filter(miss)))})).map(r=>({...r,t:r.v.reduce((a,b)=>a+b,0),tr:r.vr.reduce((a,b)=>a+b,0)})).sort((a,b)=>(b.hi-a.hi)||(b.t-a.t)||a.d.localeCompare(b.d,'ko'));
+  const matS=mat.filter(r=>r.hi||r.t>0);
+  return S={sido,unit,dong,bjds,hd,yms,rows,tot,cx,years,supY,un,unS,unYm,unRow,mat,matS};
+}
+
+// ---------------- 보고서 모델: 화면과 워드가 같은 내용을 씀 ----------------
+const SRC={pop:'행정안전부 주민등록 인구 및 세대현황(행정동별)',sup:'한국부동산원 청약홈 APT 분양정보·청약경쟁률',sp:'2026 시공능력평가(국토교통부)',uns:'국토교통부 미분양주택현황보고(KOSIS)'};
+function report(){
+  const s=S,yA=s.yms[0],yZ=s.yms.at(-1),t0=s.tot[yA],tN=s.tot[yZ];
+  const chg=(a,b)=>{const p=pct(a,b);if(p==null||isNaN(p))return '비교 불가';const v=fmt(Math.abs(p),1);return p>0?`${v}% 증가`:p<0?`${v}% 감소`:'변동 없음'};
+  const ymT=ym=>ym.endsWith('12')&&ym!==LASTPOP&&ym!==s.unYm[0]?`'${ym.slice(2,4)}년말`:`'${ym.slice(2,4)}.${ym.slice(4)}`;
+  const lastSup=D.meta['공급최신'].replace(/^\d\d(\d\d)-(\d\d)-(\d\d)$/,"'$1.$2.$3");
+  const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uR=s.unRow(s.un),uSido=s.unRow(s.unS);
+  const ysC=s.yms.slice().reverse(),yhC=ysC.map(ymL);              // 모든 표·그래프: 왼쪽 과거 → 오른쪽 최신
+  const yrsC=s.years.slice().reverse(),supC=s.supY.slice().reverse(),unC=s.unYm.slice().reverse();
+  const tg=s.rows.find(r=>r.hi),tv=tg?tg.v:{},dv=y=>({인구:tv[y]?.['인구']??null,세대수:tv[y]?.['세대수']??null});
+  const bjL=s.bjds.length?s.bjds.join('·'):s.dong,dn=`${s.dong}(행정동)`;
+  const popTable=(k,title,notes)=>({title,head:['행정동',...yhC,'증감률(%)','비고'],ws:[2.3,...ysC.map(()=>1.25),1.1,2.5],lc:1,
+    rows:[...s.rows.map(r=>({hi:r.hi,y:r.hi,c:[r.n+(r.hi?' (대상지)':''),...ysC.map(y=>r.v[y]?.[k]??null),fmt(pct(r.v[yA]?.[k],r.v[yZ]?.[k]),2),r.note]})),
+          {hi:true,c:['합계',...ysC.map(y=>s.tot[y][k]),fmt(pct(s.tot[yA][k],s.tot[yZ][k]),2),'']}],notes,src:SRC.pop});
+  const cxRows=s.cx.flatMap(c=>{const hi=s.bjds.includes(c['법정동']),y=hi;
+    const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,'']);
+    const head=[c['모집공고일'].replace(/^\d\d(\d\d)-(\d\d)-\d\d$/,"'$1.$2"),(c['법정동']||'미상'),c['단지명'],c['시공사_시평'],c['총공급세대']];
+    return ty.map((t,k)=>k?{hi,y,cont:true,c:t}:{hi,y,span:ty.length,c:[...head,...t]})});
+  const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chg(tv[yA]['세대수'],tv[yZ]['세대수'])}함`
+              :tg&&tv[yA]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명, 세대수는 ${fmt(tv[yA]['세대수'])}세대임(행정구역 개편으로 ${ymT(yZ)}과 비교 불가)`:`■ 대상지 ${dn} 인구 자료가 없음`;
+  const dLine=tsup5?`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
+  const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
+  const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
+    if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
+    return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])}(${fmt(uR[1])}호) 대비 ${uc(uR[0],uR[1])}, ${ymT(s.unYm.at(-1))}(${fmt(uR.at(-1))}호) 대비 ${uc(uR[0],uR.at(-1))}함`};
+  return{dn,bjL,tv,
+    secs:[
+      {h:`1. ${s.unit} 인구 및 세대수`,
+       lines:[`■ ${s.unit} 인구는 ${ymT(yA)} 기준 ${fmt(t0['인구'])}명으로 ${ymT(yZ)}(${fmt(tN['인구'])}명) 대비 ${chg(t0['인구'],tN['인구'])}, 세대수는 ${fmt(t0['세대수'])}세대로 ${ymT(yZ)}(${fmt(tN['세대수'])}세대) 대비 ${chg(t0['세대수'],tN['세대수'])}함`,tLine],
+       charts:[{id:1,title:s.unit,labels:yhC,bars:ysC.map(y=>s.tot[y]['인구']),line:ysC.map(y=>s.tot[y]['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true},
+               {id:2,title:dn,labels:yhC,bars:ysC.map(y=>dv(y)['인구']),line:ysC.map(y=>dv(y)['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true}],
+       chartNotes:[],chartSrc:SRC.pop,
+       tables:[popTable('인구','1) 행정동별 인구',[]),popTable('세대수','2) 행정동별 세대수',[])]},
+      {h:`2. ${s.unit} 분양현황`,
+       lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,dLine,uLine()],
+       charts:[{id:3,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true}],
+       chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`],chartSrc:SRC.sup+', '+SRC.uns,
+       tables:[
+        {title:'2.1. 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급평단가(만원)','1순위 경쟁률'],ws:[0.8,0.85,2.35,2.25,0.95,0.85,1.0,1.0],lc:4,merge:5,yTo:2,plain:true,wrap:[2,3],
+         rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
+         notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시'],
+         src:SRC.sup+', '+SRC.sp},
+        {title:'2.2. 동별 분양세대',head:['읍면동(법정동)',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
+         rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
+         notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
+        {title:'2.3. 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
+         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:['주1) 미분양은 시군구 단위로만 공표됨'],src:SRC.uns}]}
+    ]};
+}
+const cellTxt=v=>v===''?'':v==null?'-':typeof v==='number'?(Number.isInteger(v)?fmt(v):fmt(v,2)):typeof v==='object'?cp(v).map(p=>p[0]).join(''):String(v);
+// 셀 = 값 | {v,red} | {parts:[[글자,적색여부],...]}
+function cp(v){if(v&&typeof v==='object'){if(v.parts)return v.parts;if('red' in v)return [[cellTxt(v.v),!!v.red]]}return [[cellTxt(v),false]]}
+const split=(t,r)=>!r?t:r===t?{parts:[[fmt(t),true]]}:{parts:[[fmt(t),false],[`(${fmt(t-r)}+`,false,1],[fmt(r),true],[')',false]]};
+const rateCell=v=>v==null||v===''?'':v<1?{v,red:true}:v;
+
+// ---------------- 화면 ----------------
+function render(){
+  build();R=report();const s=S;
+  try{localStorage.setItem('sel',JSON.stringify({sido:s.sido,unit:s.unit,dong:s.dong}))}catch(e){}
+  const y0=s.yms[0],yN=s.yms.at(-1),tv=R.tv;
+  const dp=tv[y0]?.['인구'],dp0=tv[yN]?.['인구'],dh=tv[y0]?.['세대수'],dh0=tv[yN]?.['세대수'];
+  const pc=pct(dp,dp0),hc=pct(dh,dh0),cpc=pct(s.tot[y0]['인구'],s.tot[yN]['인구']),chc=pct(s.tot[y0]['세대수'],s.tot[yN]['세대수']);
+  const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uNow=s.unRow(s.un)[0],uPrev=s.unRow(s.un)[1];
+  const cl=v=>v==null?'':v>=0?'up':'dn';
+  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.dong}*`;$('#kfoot').textContent=`*포함 법정동: ${R.bjL}`;
+  $('#kpis').innerHTML=[
+    [`인구 ${ymL(y0)} · ${s.dong}`,dp==null?'-':fmt(dp)+'명',`${ymL(yN)} 대비 <span class="${cl(pc)}">${sgn(pc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['인구'])}명 (<span class="${cl(cpc)}">${sgn(cpc)}</span>)`],
+    [`세대수 ${ymL(y0)} · ${s.dong}`,dh==null?'-':fmt(dh),`${ymL(yN)} 대비 <span class="${cl(hc)}">${sgn(hc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['세대수'])}세대 (<span class="${cl(chc)}">${sgn(chc)}</span>)`],
+    [`분양세대 '22~ · 포함 법정동*`,fmt(tsup5),`포함 법정동* 합계`,`${esc(s.unit)} ${fmt(sup5)}세대 · ${s.cx.length}개 단지`],
+    [`미분양 ${s.unYm[0]?`'${s.unYm[0].slice(2,4)}.${s.unYm[0].slice(4)}`:''} · ${s.unit} 전체`,uNow==null?'-':fmt(uNow)+'호',uPrev!=null?`전년말 ${fmt(uPrev)}호 대비 <span class="${uNow<=uPrev?'up':'dn'}">${uPrev?sgn(pct(uNow,uPrev)):'변동 없음'}</span>`:'',`읍면동 미공표`]
+  ].map(([k,v,d,sub])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="d">${d}</div><div class="sub">${sub}</div></div>`).join('');
+  const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
+  const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
+  const T=t=>t.rows.length?`<div class="scroll"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>{const off=r.cont?(t.merge||0):0;
+    const yc=r.y&&t.yTo;return `<tr class="${r.y&&!t.yTo?'y':yc?'bo':r.hi?'hi':''}">${r.c.map((v,k)=>{const i=k+off,rs=!r.cont&&t.merge&&i<t.merge&&r.span>1?` rowspan="${r.span}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${yc&&i<t.yTo?'yc':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
+  const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span><span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span></div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
+  $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
+    <div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}
+    ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${T(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
+  R.secs.forEach(sec=>sec.charts.forEach(c=>drawFig($('#fig'+c.id+' svg'),c)));
+}
+
+// 이중축 축 범위: lo~hi가 높이의 fl~fh 근처에 오도록 깔끔한 눈금으로
+const niceStep=r=>{const p=10**Math.floor(Math.log10(r||1));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=r)};
+function axis(lo,hi,fl,fh,zero){
+  lo=Math.max(0,lo);if(zero){lo=0;fl=0}let span=hi-lo;if(span<=0)span=Math.max(1,hi*.04);
+  let tot=span/(fh-fl),st=niceStep(tot/4),mn=zero?0:Math.floor((lo-fl*tot)/st)*st,mx;
+  if(mn<=0){mn=0;st=niceStep(hi/fh/4);mx=Math.max(st*2,Math.ceil(hi/fh/st)*st)}
+  else mx=Math.max(mn+st*2,Math.ceil((hi+(1-fh)*tot)/st)*st);
+  const ticks=[];for(let v=mn;v<=mx+st/2;v+=st)ticks.push(v);return{min:mn,max:mx,step:st,ticks}}
+function axes(c){const bv=c.bars.filter(x=>x!=null),lv=c.line.filter(x=>x!=null);
+  return{BA:axis(Math.min(...bv),Math.max(...bv),c.barZero?0:.1,c.barZero?.58:.55,c.barZero),LA:lv.length?axis(Math.min(...lv),Math.max(...lv),.72,.9):axis(0,1,0,1,true)}}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const figs=new Map();
+function drawFig(svg,c){figs.set(svg,c);if(!svg._ro){svg._ro=new ResizeObserver(()=>paint(svg));svg._ro.observe(svg)}paint(svg)}
+function paint(svg){const c=figs.get(svg);if(!c)return;const W=svg.clientWidth,H=svg.clientHeight;if(W<10)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const sm=W<380,L=sm?44:64,Rr=sm?44:64,T=18,B=30,iw=W-L-Rr,ih=H-T-B,n=c.labels.length,bw=iw/n,{BA,LA}=axes(c);
+  const k=v=>sm?(v>=1e4?fmt(v/1e4,1)+'만':fmt(v)):fmt(v);
+  const yB=v=>T+ih-(v-BA.min)/(BA.max-BA.min)*ih,yL=v=>T+ih-(v-LA.min)/(LA.max-LA.min)*ih;let g='';
+  BA.ticks.forEach(v=>{const y=yB(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${css('--grid')}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
+  LA.ticks.forEach(v=>{g+=`<text x="${W-Rr+6}" y="${yL(v)+4}" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
+  const bl=[];
+  c.bars.forEach((v,i)=>{const x=L+i*bw,h=Math.max(2,T+ih-yB(v??BA.min));const inside=h>34;bl[i]=inside?T+ih-8:T+ih-h-6;
+    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/><text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${inside?'#fff':css('--ink')}">${k(v??0)}</text>
+    <text x="${x+bw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${esc(c.labels[i])}</text>`});
+  const pts=c.line.map((v,i)=>v==null?null:[L+i*bw+bw/2,yL(v)]);
+  g+=`<path d="${pts.map((p,i)=>p?(i&&pts[i-1]?'L':'M')+p.join(','):'').join('')}" fill="none" stroke="${css(c.gray?'--gray':'--red')}" stroke-width="2.4"/>`;
+  pts.forEach((p,i)=>{if(!p)return;let ty=p[1]-10;if(Math.abs(ty-bl[i])<16)ty=p[1]+20;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${css('--bg')}" stroke="${css(c.gray?'--gray':'--red')}" stroke-width="2.4"/><text x="${p[0]}" y="${ty}" text-anchor="middle" font-size="12" font-weight="700" fill="${css(c.gray?'--ink':'--red')}" stroke="${css('--bg')}" stroke-width="3" paint-order="stroke">${k(c.line[i])}</text>`});
+  svg.innerHTML=g}
+const repaint=()=>figs.forEach((c,svg)=>paint(svg));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------------- 다운로드 공통 ----------------
+let dl=null;const inClaude=!!window.claude?.use;(inClaude?window.claude.use('downloads'):Promise.resolve(null)).then(x=>{dl=x;if(!x&&inClaude)msg('파일 저장이 막혀 있으면 claude.ai에 로그인한 상태로 열어 주세요')}).catch(()=>{});
+const libs={};
+function lib(name,url,glob){return libs[name]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=()=>ok(window[glob]);s.onerror=()=>no(new Error(name+' 로드 실패'));document.head.appendChild(s)})}
+const XL=()=>lib('xl','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','ExcelJS');
+const DX=()=>lib('dx','https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js','docx');
+const ZP=()=>lib('zp','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
+const fname=ext=>`인구및분양_하나증권.${ext}`;
+async function save(name,blob){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg(name+' 다운로드');return}try{await dl.save({filename:name,data:blob});msg(name+' 저장됨')}catch(e){msg(e?.code==='declined'?'저장 취소됨':'저장 실패: '+(e?.message||e?.code||e))}}
+async function run(btn,fn){btn.disabled=true;msg('파일 만드는 중…');try{await fn()}catch(e){console.error(e);msg('파일 생성 실패: '+e.message)}finally{btn.disabled=false}}
+function sheet(wb,name,head,rows,src,hi){const ws=wb.addWorksheet(name.slice(0,31));ws.addRow(head);rows.forEach(r=>ws.addRow(r));
+  ws.getRow(1).eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF009999'}};c.font={bold:true,color:{argb:'FFFFFFFF'},name:'맑은 고딕',size:9};c.alignment={horizontal:'center',vertical:'middle',wrapText:true}});
+  ws.eachRow((r,i)=>{if(i>1)r.eachCell(c=>{c.font={name:'맑은 고딕',size:9,bold:!!hi?.[i-2]};if(typeof c.value==='number')c.numFmt=Number.isInteger(c.value)?'#,##0':'#,##0.00'})});
+  ws.columns.forEach((c,i)=>c.width=Math.min(42,Math.max(9,...[head[i],...rows.slice(0,200).map(r=>r[i])].map(v=>String(v??'').length*1.6))));
+  ws.views=[{state:'frozen',ySplit:1}];if(src){ws.addRow([]);ws.addRow(['※출처: '+src]).font={name:'맑은 고딕',size:8}}return ws}
+function sheetT(wb,t){const M=t.merge||0,xv=v=>{const p=cp(v);if(p.some(q=>q[1]))return{richText:p.map(([x,r])=>({text:x,font:{name:'맑은 고딕',size:9,bold:r,color:{argb:r?'FFD00000':'FF000000'}}}))};
+    if(v&&typeof v==='object')v=cellTxt(v);return v==null?null:num(v)};
+  const rows=t.rows.map(r=>(r.cont?[...Array(M).fill(null),...r.c]:r.c).map(xv));
+  const ws=sheet(wb,t.title.replace(/[\\/?*\[\]:]/g,''),t.head,rows,t.src,t.rows.map(r=>r.hi));
+  t.rows.forEach((r,k)=>{if(M&&!r.cont&&r.span>1)for(let c=1;c<=M;c++)ws.mergeCells(k+2,c,k+1+r.span,c)});
+  t.rows.forEach((r,k)=>ws.getRow(k+2).eachCell({includeEmpty:true},c=>{if(c.value&&c.value.richText)c.font=undefined;if(r.y&&(!t.yTo||c.col<=t.yTo))c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}}}));return ws}
+const num=v=>typeof v==='string'&&/^-?[\d,]+(\.\d+)?$/.test(v)?Number(v.replace(/,/g,'')):v;
+
+// 지역인구 및 공급.xlsx — 화면·워드와 같은 표 + 그래프 데이터
+$('#bXls').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
+  R.secs.forEach(sec=>{sec.charts.forEach(c=>sheet(wb,`그래프${c.id}_${c.title||sec.h.replace(/^\d\.\s*/,'')}`.replace(/[\\/?*\[\]:]/g,''),['구분',c.barName,c.lineName],c.labels.map((l,i)=>[l,c.bars[i],c.line[i]]),sec.chartSrc));
+    sec.tables.forEach(t=>sheetT(wb,t))});
+  await save(fname('xlsx'),new Blob([await wb.xlsx.writeBuffer()]))}));
+
+// 데이터전체.xlsx — 원자료
+$('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
+  if(!D.types){msg('주택형 자료 불러오는 중…');D.types=await fetch('data/types.json').then(r=>r.json())}
+  const pr=D.pop.filter(r=>r['시도']===S.sido&&r['단위']===S.unit);sheet(wb,'인구_원자료',['행정동','기준월','인구','세대수'],pr.map(r=>[r['행정동'],r['기준'],r['인구'],r['세대수']]),SRC.pop);
+  sheet(wb,'분양_단지',['모집공고일','법정동','단지명','시공사(시평순위)','분양세대','일반공급','특별공급','주요타입①','평당가①(만원)','주요타입②','평당가②(만원)','1순위 평균경쟁률','최고경쟁률','최고경쟁률 타입','입주예정','주소','시행사','주택구분','청약홈링크'],
+    S.cx.map(c=>[c['모집공고일'],(c['법정동']||'미상')+(c['동_추정']?'*':''),c['단지명'],c['시공사_시평'],c['총공급세대'],c['일반공급'],c['특별공급'],c['타입1']||null,c['타입1_평당가'],c['타입2']||null,c['타입2_평당가'],c['1순위_평균경쟁률'],c['최고경쟁률'],c['최고경쟁률_타입']||null,c['입주예정'],c['주소'],c['시행사'],c['주택구분'],c['청약홈링크']]),SRC.sup);
+  const ids=new Set(S.cx.map(c=>c['HOUSE_MANAGE_NO'])),nm=Object.fromEntries(S.cx.map(c=>[c['HOUSE_MANAGE_NO'],c['단지명']]));
+  sheet(wb,'분양_주택형',['단지명','주택형','전용(㎡)','공급면적(㎡)','일반공급','특별공급','세대','최고분양가(만원)','평당가(만원)','1순위 경쟁률'],D.types.filter(t=>ids.has(t['HOUSE_MANAGE_NO'])).map(t=>[nm[t['HOUSE_MANAGE_NO']],String(t['HOUSE_TY']).replace(/^0*(\d+)(\.\d+)?\s*/,'$1'),t['전용'],t['공급면적'],t['일반'],t['특공'],t['세대'],t['분양가'],t['평당가'],t['경쟁률']]),SRC.sup);
+  sheet(wb,'미분양_월별',['기준월',S.unit,S.sido+' 전체'],S.un.map(r=>[r['기준월'],r['미분양'],S.unS.find(x=>x['기준월']===r['기준월'])?.['미분양']??null]),SRC.uns);
+  sheet(wb,'시평순위_2026',['순위','업체명','평가액(억원)','순위변동'],D.sipyung.map(r=>[r['순위'],r['업체명'],r['평가액_억원'],r['순위변동']]),'국토교통부 2026 시공능력평가 보도자료(토목건축 상위 100위)');
+  await save('데이터전체.xlsx',new Blob([await wb.xlsx.writeBuffer()]))}));
+
+// ---------------- 워드: 편집 가능한 차트(DrawingML + 내장 엑셀) ----------------
+const xe=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function chartXml(c){const {BA,LA}=axes(c),n=c.labels.length,col=(L)=>`Sheet1!$${L}$2:$${L}$${n+1}`;
+  const F='하나 CM',rpr=(sz,clr,b)=>`<a:defRPr sz="${sz}" b="${b?1:0}">${clr?`<a:solidFill><a:srgbClr val="${clr}"/></a:solidFill>`:''}<a:latin typeface="${F}"/><a:ea typeface="${F}"/></a:defRPr>`;
+  const txPr=(sz,clr,b)=>`<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>${rpr(sz,clr,b)}</a:pPr><a:endParaRPr lang="ko-KR"/></a:p></c:txPr>`;
+  const strCache=a=>`<c:strCache><c:ptCount val="${a.length}"/>${a.map((v,i)=>`<c:pt idx="${i}"><c:v>${xe(v)}</c:v></c:pt>`).join('')}</c:strCache>`;
+  const numCache=a=>`<c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="${a.length}"/>${a.map((v,i)=>v==null?'':`<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}</c:numCache>`;
+  const cat=`<c:cat><c:strRef><c:f>${col('A')}</c:f>${strCache(c.labels)}</c:strRef></c:cat>`;
+  const dl=(pos,clr,b)=>`<c:dLbls><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${txPr(c.small?600:800,clr,b)}<c:dLblPos val="${pos}"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`;
+  const valAx=(id,cross,pos,A,grid,crosses)=>`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/><c:max val="${A.max}"/><c:min val="${A.min}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid?'<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>':''}<c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txPr(800,'808080')}<c:crossAx val="${cross}"/><c:crosses val="${crosses}"/><c:crossBetween val="between"/><c:majorUnit val="${A.step}"/></c:valAx>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${c.title?`<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>${rpr(1000,"000000",true)}</a:pPr><a:r><a:rPr lang="ko-KR" sz="1000" b="1"><a:latin typeface="${F}"/><a:ea typeface="${F}"/></a:rPr><a:t>${xe(c.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`:'<c:autoTitleDeleted val="1"/>'}<c:plotArea><c:layout/>
+<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser><c:gapWidth val="${c.small?30:90}"/><c:axId val="5101"/><c:axId val="5102"/></c:barChart>
+<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f>${strCache([c.lineName])}</c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill></a:ln></c:spPr></c:marker>${dl('t',c.gray?'404040':'C8341F',true)}${cat}<c:val><c:numRef><c:f>${col('C')}</c:f>${numCache(c.line)}</c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="5103"/><c:axId val="5104"/></c:lineChart>
+<c:catAx><c:axId val="5101"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>${txPr(900,'404040')}<c:crossAx val="5102"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
+${valAx(5102,5101,'l',BA,true,'autoZero')}
+<c:catAx><c:axId val="5103"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="5104"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
+${valAx(5104,5103,'r',LA,false,'max')}
+<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:plotArea><c:legend><c:legendPos val="t"/><c:overlay val="0"/>${txPr(900,'404040')}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>${txPr(900)}<c:externalData r:id="rId1"><c:autoUpdate val="0"/></c:externalData></c:chartSpace>`}
+async function chartBook(X,c){const wb=new X.Workbook(),ws=wb.addWorksheet('Sheet1');ws.addRow(['구분',c.barName,c.lineName]);c.labels.forEach((l,i)=>ws.addRow([l,c.bars[i]??null,c.line[i]??null]));return new Uint8Array(await wb.xlsx.writeBuffer())}
+const chartRun=(rid,id,cx,cy)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${900+id}" name="차트 ${id}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${rid}"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+const chartPara=runs=>`<w:p><w:pPr><w:keepNext/><w:spacing w:after="40"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
+
+$('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,Z]=await Promise.all([DX(),XL(),ZP()]);
+  const F='하나 CM',B={style:d.BorderStyle.SINGLE,size:4,color:'000000'},N={style:d.BorderStyle.NONE,size:0,color:'FFFFFF'};
+  const TW=10206,BODY=20,TBL=18,NOTE=16;   // A4 세로 본문폭, 본문 10pt·표 9pt·주석 8pt
+  const tr=(t,o={})=>new d.TextRun({text:String(t??''),font:F,size:o.size??BODY,bold:o.bold,color:o.color??'000000'});
+  const P=(t,o={})=>new d.Paragraph({spacing:{before:o.before??0,after:o.after??80},keepNext:o.keepNext,children:[tr(t,o)]});
+  const tbl=t=>{const tot=t.ws.reduce((a,b)=>a+b,0),cw=t.ws.map(w=>Math.floor(w/tot*TW));
+    const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:25,bottom:25,left:50,right:50},verticalAlign:d.VerticalAlign.CENTER,
+      children:[new d.Paragraph({alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TBL,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TBL,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
+    const M=t.merge||0;
+    return new d.Table({width:{size:TW,type:d.WidthType.DXA},columnWidths:cw,layout:d.TableLayoutType.FIXED,borders:{top:B,bottom:B,insideHorizontal:B,insideVertical:B,left:N,right:N},
+      rows:[new d.TableRow({tableHeader:true,children:t.head.map((h,i)=>cell(h,i,{head:1,fill:'009999'}))}),
+        ...t.rows.map((r,k)=>{const full=r.cont?[...Array(M).fill(''),...r.c]:r.c;
+          return new d.TableRow({cantSplit:true,children:full.map((v,i)=>cell(v,i,{fill:r.y&&(!t.yTo||i<t.yTo)?'FFF2CC':t.plain?undefined:i<t.lc||(r.hi&&!t.yTo)?'EDEDED':undefined,bold:r.hi,
+            keep:M&&t.rows[k+1]?.cont,vm:M&&i<M&&(r.cont||r.span>1)?(r.cont?d.VerticalMergeType.CONTINUE:d.VerticalMergeType.RESTART):undefined}))})})]})};
+  const note=t=>P(t,{size:NOTE,before:40,after:20}),src=t=>P('※출처: '+t,{size:NOTE,after:220,before:40});
+  const kids=[];
+  R.secs.forEach((sec,si)=>{kids.push(P(sec.h,{size:24,bold:true,before:si?240:0,after:100,keepNext:true}));sec.lines.forEach((l,i)=>kids.push(P(l,{after:i===sec.lines.length-1?100:80})));
+    kids.push(P(`@@CHARTS${sec.charts[0].id}@@`,{keepNext:true}));sec.chartNotes.forEach(n=>kids.push(note(n)));kids.push(src(sec.chartSrc));
+    sec.tables.forEach(t=>{kids.push(P(t.title,{bold:true,before:120,after:60,keepNext:true}));kids.push(t.rows.length?tbl(t):P(t.empty));t.notes.forEach(n=>kids.push(note(n)));kids.push(src(t.src))})});
+  const doc=new d.Document({styles:{default:{document:{run:{font:F,size:BODY}}}},sections:[{properties:{page:{size:{orientation:d.PageOrientation.PORTRAIT,width:11906,height:16838},margin:{top:1000,bottom:1000,left:850,right:850}}},children:kids}]});
+  const z=await Z.loadAsync(await d.Packer.toBlob(doc));
+  let xml=await z.file('word/document.xml').async('string'),rels=await z.file('word/_rels/document.xml.rels').async('string'),ct=await z.file('[Content_Types].xml').async('string');
+  for(const sec of R.secs){const two=sec.charts.length>1,cx=two?3150000:6300000,cy=two?2500000:2700000;let runs='';
+    for(const c of sec.charts){const id=c.id,rid='rIdChart'+id;runs+=chartRun(rid,id,cx,cy);
+      z.file(`word/charts/chart${id}.xml`,chartXml({...c,small:two}));
+      z.file(`word/charts/_rels/chart${id}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/package" Target="../embeddings/Microsoft_Excel_Worksheet${id}.xlsx"/></Relationships>`);
+      z.file(`word/embeddings/Microsoft_Excel_Worksheet${id}.xlsx`,await chartBook(X,c));
+      rels=rels.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="charts/chart${id}.xml"/></Relationships>`);
+      ct=ct.replace('</Types>',`<Override PartName="/word/charts/chart${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/></Types>`)}
+    xml=xml.replace(new RegExp(`<w:p>(?:(?!<w:p>).)*?@@CHARTS${sec.charts[0].id}@@.*?</w:p>`,'s'),chartPara(runs))}
+  if(!/Extension="xlsx"/.test(ct))ct=ct.replace('</Types>','<Default Extension="xlsx" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/></Types>');
+  if(/@@CHART/.test(xml))throw new Error('차트 위치를 찾지 못함');
+  z.file('word/document.xml',xml);z.file('word/_rels/document.xml.rels',rels);z.file('[Content_Types].xml',ct);
+  Object.keys(z.files).forEach(k=>{if(z.files[k].dir)delete z.files[k]});   // 폴더 항목 제거(클라우드 공동편집 호환)
+  await save(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}));
+
+load().catch(e=>msg('데이터를 불러오지 못함: '+e.message));
+}
+</script>
+</body>
+</html>
