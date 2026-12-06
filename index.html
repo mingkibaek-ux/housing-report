@@ -210,7 +210,7 @@ function report(){
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
          notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
         {title:'2.3. 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
-         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[s.guT?`주1) 미분양은 시군구 단위로만 공표됨(${s.unit} 내 일반구 단위 미공표)`:'주1) 미분양은 시군구 단위로만 공표됨'],src:SRC.uns}]}
+         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[],src:SRC.uns}]}
     ]};
 }
 const cellTxt=v=>v===''?'':v==null?'-':typeof v==='number'?(Number.isInteger(v)?fmt(v):fmt(v,2)):typeof v==='object'?cp(v).map(p=>p[0]).join(''):String(v);
