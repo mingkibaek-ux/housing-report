@@ -109,12 +109,13 @@ async function load(){
   msg(`기준: 인구 ${ymL(LASTPOP)} · 미분양 '${D.meta['미분양최신'].slice(2,4)}.${D.meta['미분양최신'].slice(4)} · 청약 ${D.meta['공급최신']} · 매월 1회 갱신`);
   $('#foot').textContent=`자료: 행정안전부 주민등록 인구, 한국부동산원 청약홈, 국토교통부 미분양주택현황(KOSIS), ${D.meta['시평']}. 법정동↔행정동 연계는 국가데이터처 법정동 연계정보. 매월 1회 자동 갱신.`;
 }
-function fill(sel,arr){sel.innerHTML=arr.map(v=>`<option>${esc(v)}</option>`).join('')}
+function fill(sel,arr,lab){sel.innerHTML=arr.map(v=>`<option value="${esc(v)}">${esc(lab?lab(v):v)}</option>`).join('')}
+const gmap=()=>D.regions[$('#sSido').value]?.[$('#sUnit').value]?.['구']||{},G=d=>{const g=gmap()[d];return g?g+' '+d:d};
 function onSido(u,d){const units=Object.keys(D.regions[$('#sSido').value]).sort((a,b)=>a.localeCompare(b,'ko'));fill($('#sUnit'),units);$('#sUnit').value=u&&units.includes(u)?u:units[0];onUnit(d)}
 function onUnit(d){const sd=$('#sSido').value,u=$('#sUnit').value,pr=D.pop.filter(r=>r['시도']===sd&&r['단위']===u);
   let dongs=[...new Set(pr.filter(r=>r['기준']===LASTPOP).map(r=>r['행정동']))];if(!dongs.length)dongs=[...new Set(pr.map(r=>r['행정동']))];
-  if(!dongs.length)dongs=Object.keys(D.regions[sd][u]['법정동']);dongs.sort((a,b)=>a.localeCompare(b,'ko'));
-  fill($('#sDong'),dongs);$('#sDong').value=d&&dongs.includes(d)?d:dongs[0];render()}
+  if(!dongs.length)dongs=Object.keys(D.regions[sd][u]['법정동']);dongs.sort((a,b)=>G(a).localeCompare(G(b),'ko'));
+  fill($('#sDong'),dongs,G);$('#sDong').value=d&&dongs.includes(d)?d:dongs[0];render()}
 $('#sSido').addEventListener('change',()=>onSido());
 $('#sUnit').addEventListener('change',()=>onUnit());
 $('#sDong').addEventListener('change',render);
@@ -123,7 +124,7 @@ function build(){
   const sido=$('#sSido').value,unit=$('#sUnit').value,dong=$('#sDong').value;
   const reg=D.regions[sido][unit];const nz=n=>String(n).replace(/제(\d+동)$/,'$1').replace(/·/g,'.');
   const bjds=Object.entries(reg['법정동']).filter(([b,hs])=>hs.some(h=>{const x=String(h).replace(/·/g,'.');return x===dong||x===nz(dong)})).map(([b])=>b).sort((a,b)=>a.localeCompare(b,'ko'));
-  const hd=new Set([dong]);
+  const hd=new Set([dong]),gd=G(dong),hasGu=Object.keys(gmap()).length>0;
   const yms=D.meta['인구기준'].slice().reverse();               // 최근연도 왼쪽
   const pr=D.pop.filter(r=>r['시도']===sido&&r['단위']===unit);
   const byD={};pr.forEach(r=>{(byD[r['행정동']]??={})[r['기준']]=r});
@@ -146,7 +147,7 @@ function build(){
   const inD=(d,y)=>cx.filter(c=>(c['법정동']||'미상')===d&&c['연도']===y),sm=a=>a.reduce((s,c)=>s+(c['총공급세대']||0),0);
   const mat=dongs.map(d=>({d,hi:bjds.includes(d),v:years.map(y=>sm(inD(d,y))),vr:years.map(y=>sm(inD(d,y).filter(miss)))})).map(r=>({...r,t:r.v.reduce((a,b)=>a+b,0),tr:r.vr.reduce((a,b)=>a+b,0)})).sort((a,b)=>(b.hi-a.hi)||(b.t-a.t)||a.d.localeCompare(b.d,'ko'));
   const matS=mat.filter(r=>r.hi||r.t>0);
-  return S={sido,unit,dong,bjds,hd,yms,rows,tot,cx,years,supY,un,unS,unYm,unRow,mat,matS};
+  return S={sido,unit,dong,gd,hasGu,bjds,hd,yms,rows,tot,cx,years,supY,un,unS,unYm,unRow,mat,matS};
 }
 
 // ---------------- 보고서 모델: 화면과 워드가 같은 내용을 씀 ----------------
@@ -160,9 +161,9 @@ function report(){
   const ysC=s.yms.slice().reverse(),yhC=ysC.map(ymL);              // 모든 표·그래프: 왼쪽 과거 → 오른쪽 최신
   const yrsC=s.years.slice().reverse(),supC=s.supY.slice().reverse(),unC=s.unYm.slice().reverse();
   const tg=s.rows.find(r=>r.hi),tv=tg?tg.v:{},dv=y=>({인구:tv[y]?.['인구']??null,세대수:tv[y]?.['세대수']??null});
-  const bjL=s.bjds.length?s.bjds.join('·'):s.dong,dn=`${s.dong}(행정동)`;
-  const popTable=(k,title,notes)=>({title,head:['행정동',...yhC,'증감률(%)','비고'],ws:[2.3,...ysC.map(()=>1.25),1.1,2.5],lc:1,
-    rows:[...s.rows.map(r=>({hi:r.hi,y:r.hi,c:[r.n+(r.hi?' (대상지)':''),...ysC.map(y=>r.v[y]?.[k]??null),fmt(pct(r.v[yA]?.[k],r.v[yZ]?.[k]),2),r.note]})),
+  const bjL=s.bjds.length?s.bjds.join('·'):s.dong,dn=`${s.gd}(행정동)`;
+  const popTable=(k,title,notes)=>({title,head:['행정동',...yhC,'증감률(%)','비고'],ws:[s.hasGu?2.9:2.3,...ysC.map(()=>1.25),1.1,2.5],lc:1,
+    rows:[...s.rows.map(r=>({hi:r.hi,y:r.hi,c:[G(r.n)+(r.hi?' (대상지)':''),...ysC.map(y=>r.v[y]?.[k]??null),fmt(pct(r.v[yA]?.[k],r.v[yZ]?.[k]),2),r.note]})),
           {hi:true,c:['합계',...ysC.map(y=>s.tot[y][k]),fmt(pct(s.tot[yA][k],s.tot[yZ][k]),2),'']}],notes,src:SRC.pop});
   const cxRows=s.cx.flatMap(c=>{const hi=s.bjds.includes(c['법정동']),y=hi;
     const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,'']);
@@ -214,10 +215,10 @@ function render(){
   const pc=pct(dp,dp0),hc=pct(dh,dh0),cpc=pct(s.tot[y0]['인구'],s.tot[yN]['인구']),chc=pct(s.tot[y0]['세대수'],s.tot[yN]['세대수']);
   const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uNow=s.unRow(s.un)[0],uPrev=s.unRow(s.un)[1];
   const cl=v=>v==null?'':v>=0?'up':'dn';
-  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.dong}*`;$('#kfoot').textContent=`*포함 법정동: ${R.bjL}`;
+  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}*`;$('#kfoot').textContent=`*포함 법정동: ${R.bjL}`;
   $('#kpis').innerHTML=[
-    [`인구 ${ymL(y0)} · ${s.dong}`,dp==null?'-':fmt(dp)+'명',`${ymL(yN)} 대비 <span class="${cl(pc)}">${sgn(pc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['인구'])}명 (<span class="${cl(cpc)}">${sgn(cpc)}</span>)`],
-    [`세대수 ${ymL(y0)} · ${s.dong}`,dh==null?'-':fmt(dh),`${ymL(yN)} 대비 <span class="${cl(hc)}">${sgn(hc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['세대수'])}세대 (<span class="${cl(chc)}">${sgn(chc)}</span>)`],
+    [`인구 ${ymL(y0)} · ${s.gd}`,dp==null?'-':fmt(dp)+'명',`${ymL(yN)} 대비 <span class="${cl(pc)}">${sgn(pc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['인구'])}명 (<span class="${cl(cpc)}">${sgn(cpc)}</span>)`],
+    [`세대수 ${ymL(y0)} · ${s.gd}`,dh==null?'-':fmt(dh),`${ymL(yN)} 대비 <span class="${cl(hc)}">${sgn(hc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['세대수'])}세대 (<span class="${cl(chc)}">${sgn(chc)}</span>)`],
     [`분양세대 '22~ · 포함 법정동*`,fmt(tsup5),`포함 법정동* 합계`,`${esc(s.unit)} ${fmt(sup5)}세대 · ${s.cx.length}개 단지`],
     [`미분양 ${s.unYm[0]?`'${s.unYm[0].slice(2,4)}.${s.unYm[0].slice(4)}`:''} · ${s.unit} 전체`,uNow==null?'-':fmt(uNow)+'호',uPrev!=null?`전년말 ${fmt(uPrev)}호 대비 <span class="${uNow<=uPrev?'up':'dn'}">${uPrev?sgn(pct(uNow,uPrev)):'변동 없음'}</span>`:'',`읍면동 미공표`]
   ].map(([k,v,d,sub])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="d">${d}</div><div class="sub">${sub}</div></div>`).join('');
@@ -295,7 +296,7 @@ $('#bXls').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=awa
 // 데이터전체.xlsx — 원자료
 $('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
   if(!D.types){msg('주택형 자료 불러오는 중…');D.types=await fetch('data/types.json').then(r=>r.json())}
-  const pr=D.pop.filter(r=>r['시도']===S.sido&&r['단위']===S.unit);sheet(wb,'인구_원자료',['행정동','기준월','인구','세대수'],pr.map(r=>[r['행정동'],r['기준'],r['인구'],r['세대수']]),SRC.pop);
+  const pr=D.pop.filter(r=>r['시도']===S.sido&&r['단위']===S.unit);const gm=gmap(),hg=Object.keys(gm).length>0;sheet(wb,'인구_원자료',[...(hg?['구']:[]),'행정동','기준월','인구','세대수'],pr.map(r=>[...(hg?[gm[r['행정동']]||'']:[]),r['행정동'],r['기준'],r['인구'],r['세대수']]),SRC.pop);
   sheet(wb,'분양_단지',['모집공고일','법정동','단지명','시공사(시평순위)','분양세대','일반공급','특별공급','주요타입①','평당가①(만원)','주요타입②','평당가②(만원)','1순위 평균경쟁률','최고경쟁률','최고경쟁률 타입','입주예정','주소','시행사','주택구분','청약홈링크'],
     S.cx.map(c=>[c['모집공고일'],(c['법정동']||'미상')+(c['동_추정']?'*':''),c['단지명'],c['시공사_시평'],c['총공급세대'],c['일반공급'],c['특별공급'],c['타입1']||null,c['타입1_평당가'],c['타입2']||null,c['타입2_평당가'],c['1순위_평균경쟁률'],c['최고경쟁률'],c['최고경쟁률_타입']||null,c['입주예정'],c['주소'],c['시행사'],c['주택구분'],c['청약홈링크']]),SRC.sup);
   const ids=new Set(S.cx.map(c=>c['HOUSE_MANAGE_NO'])),nm=Object.fromEntries(S.cx.map(c=>[c['HOUSE_MANAGE_NO'],c['단지명']]));
