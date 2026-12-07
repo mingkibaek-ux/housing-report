@@ -202,14 +202,14 @@ function report(){
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
        tables:[
-        {title:'2.1. 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급평단가(만원)','1순위 경쟁률'],ws:[0.8,0.85,2.35,2.25,0.95,0.85,1.0,1.0],lc:4,merge:5,yTo:99,plain:true,wrap:[2,3],
+        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급평단가(만원)','1순위 경쟁률'],ws:[0.8,0.85,2.35,2.25,0.95,0.85,1.0,1.0],lc:4,merge:5,yTo:99,plain:true,wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
          notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시'],
          src:SRC.sup+', '+SRC.sp},
-        {title:'2.2. 동별 분양세대',head:['읍면동(법정동)',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
+        {title:'2) 동별 분양세대',head:['읍면동(법정동)',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
          notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
-        {title:'2.3. 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
+        {title:'3) 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
          rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[],src:SRC.uns}]}
     ]};
 }
