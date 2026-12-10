@@ -170,12 +170,12 @@ function report(){
   const guList=s.hasGu?[...new Set(s.rows.map(r=>guOf(r.n)))].sort((a,b)=>(b===tgGu)-(a===tgGu)||a.localeCompare(b,'ko')):[];
   const totR={v:s.tot,note:''},G0=s.hasGu?1:0;
   const popVals=(r,k)=>[...ysC.map(y=>r.v[y]?.[k]??null),fmt(pct(r.v[yA]?.[k],r.v[yZ]?.[k]),2)];
-  const rowV=r=>[...popVals(r,'인구'),...popVals(r,'세대수'),r.note??''];
+  const rowV=r=>[...popVals(r,'인구'),...popVals(r,'세대수')];
   const yhN=[...yhC,'증감률(%)'];
   const popTable=(title,notes)=>({title,
-    hg:[...(s.hasGu?[{t:'구'}]:[]),{t:'행정동'},{t:'인구(명)',c:yhN.length},{t:'세대수(세대)',c:yhN.length},{t:'비고'}],
-    head:[...(s.hasGu?['구']:[]),'행정동',...yhN,...yhN,'비고'],headX:[...(s.hasGu?['구']:[]),'행정동',...yhN.map(h=>'인구 '+h),...yhN.map(h=>'세대수 '+h),'비고'],
-    ws:[...(s.hasGu?[0.62]:[]),1.4,...yhN.map((_,i)=>i<ysC.length?0.92:0.78),...yhN.map((_,i)=>i<ysC.length?0.85:0.78),1.0],fs:14,
+    hg:[...(s.hasGu?[{t:'구'}]:[]),{t:'행정동'},{t:'인구(명)',c:yhN.length},{t:'세대수(세대)',c:yhN.length}],
+    head:[...(s.hasGu?['구']:[]),'행정동',...yhN,...yhN],headX:[...(s.hasGu?['구']:[]),'행정동',...yhN.map(h=>'인구 '+h),...yhN.map(h=>'세대수 '+h)],
+    ws:[...(s.hasGu?[0.62]:[]),1.4,...yhN.map((_,i)=>i<ysC.length?0.92:0.78),...yhN.map((_,i)=>i<ysC.length?0.85:0.78)],fs:15,
     cls:'cmp',lc:G0+1,merge:G0,yFrom:G0,gb:s.hasGu,gbN:1,keepFrom:G0,
     rows:[...(s.hasGu?guList.flatMap(g=>{const rs=s.rows.filter(r=>guOf(r.n)===g);
             return rs.map((r,i)=>{const c=[r.n+(r.hi?' (대상지)':''),...rowV(r)];return i?{hi:r.hi,y:r.hi,cont:true,c}:{hi:r.hi,y:r.hi,span:rs.length,c:[g,...c]}})})
@@ -201,7 +201,7 @@ function report(){
        charts:[{id:1,title:s.unit,labels:yhC,bars:ysC.map(y=>s.tot[y]['인구']),line:ysC.map(y=>s.tot[y]['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true},
                {id:2,title:dn,labels:yhC,bars:ysC.map(y=>dv(y)['인구']),line:ysC.map(y=>dv(y)['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true}],
        chartNotes:[],chartSrc:SRC.pop,
-       tables:[popTable('1) 행정동별 인구 및 세대수',[])]},
+       tables:[popTable('1) 행정동별 인구 및 세대수',(()=>{const nr=s.rows.filter(r=>r.note);return nr.length?[`주1) 행정구역 개편: ${nr.map(r=>`${r.n}(${r.note.replace('행정구역 개편: ','')})`).join(', ')}`]:[]})())]},
       {h:`2. ${s.unit} 분양현황`,
        lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,...(s.guT?[gLine]:[]),dLine,uLine()],
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
