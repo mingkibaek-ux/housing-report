@@ -43,9 +43,9 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
     <select id="sDong" aria-label="대상지 행정동"></select>
   </div>
   <div class="dl">
-    <button id="bDoc" type="button"><b>Download</b><small>인구및분양_하나증권.docx</small></button>
-    <button id="bXls" type="button"><b>Download</b><small>인구및분양_하나증권.xlsx</small></button>
-    <button id="bAll" type="button"><b>Download</b><small>데이터전체.xlsx</small></button>
+    <button id="bDoc" type="button"><b>Download</b><small>인구및분양_[지역].docx</small></button>
+    <button id="bXls" type="button"><b>Download</b><small>인구및분양_[지역].xlsx</small></button>
+    <button id="bAll" type="button"><b>Download</b><small>데이터전체_[지역].xlsx</small></button>
   </div>
   <div id="msg" role="status">데이터를 불러오는 중…</div>
 </div></header>
@@ -286,7 +286,8 @@ function lib(name,url,glob){return libs[name]??=new Promise((ok,no)=>{const s=do
 const XL=()=>lib('xl','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','ExcelJS');
 const DX=()=>lib('dx','https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js','docx');
 const ZP=()=>lib('zp','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
-const fname=ext=>`인구및분양_하나증권.${ext}`;
+const place=()=>{const s=S||{};return [...new Set([s.sido,s.unit,s.gd].filter(Boolean))].join(' ').replace(/[\\/:*?"<>|]/g,'')};
+const fname=ext=>`인구및분양_${place()}.${ext}`;
 async function save(name,blob){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg(name+' 다운로드');return}try{await dl.save({filename:name,data:blob});msg(name+' 저장됨')}catch(e){msg(e?.code==='declined'?'저장 취소됨':'저장 실패: '+(e?.message||e?.code||e))}}
 async function run(btn,fn){btn.disabled=true;msg('파일 만드는 중…');try{await fn()}catch(e){console.error(e);msg('파일 생성 실패: '+e.message)}finally{btn.disabled=false}}
 function sheet(wb,name,head,rows,src,hi){const ws=wb.addWorksheet(name.slice(0,31));ws.addRow(head);rows.forEach(r=>ws.addRow(r));
@@ -323,7 +324,7 @@ $('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=awa
   sheet(wb,'분양_주택형',['단지명','주택형','전용(㎡)','공급면적(㎡)','일반공급','특별공급','세대','최고분양가(만원)','평당가(만원)','1순위 경쟁률'],D.types.filter(t=>ids.has(t['HOUSE_MANAGE_NO'])).map(t=>[nm[t['HOUSE_MANAGE_NO']],String(t['HOUSE_TY']).replace(/^0*(\d+)(\.\d+)?\s*/,'$1'),t['전용'],t['공급면적'],t['일반'],t['특공'],t['세대'],t['분양가'],t['평당가'],t['경쟁률']]),SRC.sup);
   sheet(wb,'미분양_월별',['기준월',S.unit,S.sido+' 전체'],S.un.map(r=>[r['기준월'],r['미분양'],S.unS.find(x=>x['기준월']===r['기준월'])?.['미분양']??null]),SRC.uns);
   sheet(wb,'시평순위_2026',['순위','업체명','평가액(억원)','순위변동'],D.sipyung.map(r=>[r['순위'],r['업체명'],r['평가액_억원'],r['순위변동']]),'국토교통부 2026 시공능력평가 보도자료(토목건축 상위 100위)');
-  await save('데이터전체.xlsx',new Blob([await wb.xlsx.writeBuffer()]))}));
+  await save(`데이터전체_${place()}.xlsx`,new Blob([await wb.xlsx.writeBuffer()]))}));
 
 // ---------------- 워드: 편집 가능한 차트(DrawingML + 내장 엑셀) ----------------
 const xe=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
