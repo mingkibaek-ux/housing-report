@@ -72,7 +72,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 .fig{position:relative;height:300px;margin:4px 0 0;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}.legend i.ln{height:3px;width:18px;vertical-align:3px;background:var(--red)}.legend i.ln.g{background:var(--gray)}td .neg{color:var(--neg);font-weight:700}
 .note,.src{font-size:13px;color:var(--mute);margin:4px 0 0}.src{margin-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}table.cmp{font-size:13px}table.cmp td,table.cmp th{padding:5px 5px}
 th,td{padding:5px 8px;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
 td+td,th+th{border-left:1px solid var(--ink)}
 th{background:var(--tl);color:#fff;font-weight:500;text-align:center;white-space:normal}
@@ -170,15 +170,17 @@ function report(){
   const guList=s.hasGu?[...new Set(s.rows.map(r=>guOf(r.n)))].sort((a,b)=>(b===tgGu)-(a===tgGu)||a.localeCompare(b,'ko')):[];
   const totR={v:s.tot,note:''},G0=s.hasGu?1:0;
   const popVals=(r,k)=>[...ysC.map(y=>r.v[y]?.[k]??null),fmt(pct(r.v[yA]?.[k],r.v[yZ]?.[k]),2)];
-  const pair=(name,r,lead,leadN,hi,y)=>{const G=G0;   // 행정동 1개 = 인구·세대수 2행
-    return [{hi,y,off:G-lead.length,rs:{...(leadN>1?{0:leadN}:{}),[G]:2,[G+3+ysC.length]:2},c:[...lead,name,'인구',...popVals(r,'인구'),r.note??'']},
-            {hi,y,off:G+1,c:['세대수',...popVals(r,'세대수')]}]};
-  const popTable=(title,notes)=>({title,head:[...(s.hasGu?['구']:[]),'행정동','구분',...yhC,'증감률(%)','비고'],
-    ws:[...(s.hasGu?[0.95]:[]),1.9,0.85,...ysC.map(()=>1.15),1.0,2.0],lc:G0+2,yFrom:G0,keepFrom:G0,gb:s.hasGu,gbN:1,
+  const rowV=r=>[...popVals(r,'인구'),...popVals(r,'세대수'),r.note??''];
+  const yhN=[...yhC,'증감률(%)'];
+  const popTable=(title,notes)=>({title,
+    hg:[...(s.hasGu?[{t:'구'}]:[]),{t:'행정동'},{t:'인구(명)',c:yhN.length},{t:'세대수(세대)',c:yhN.length},{t:'비고'}],
+    head:[...(s.hasGu?['구']:[]),'행정동',...yhN,...yhN,'비고'],headX:[...(s.hasGu?['구']:[]),'행정동',...yhN.map(h=>'인구 '+h),...yhN.map(h=>'세대수 '+h),'비고'],
+    ws:[...(s.hasGu?[0.62]:[]),1.4,...yhN.map((_,i)=>i<ysC.length?0.92:0.78),...yhN.map((_,i)=>i<ysC.length?0.85:0.78),1.0],fs:14,
+    cls:'cmp',lc:G0+1,merge:G0,yFrom:G0,gb:s.hasGu,gbN:1,keepFrom:G0,
     rows:[...(s.hasGu?guList.flatMap(g=>{const rs=s.rows.filter(r=>guOf(r.n)===g);
-            return rs.flatMap((r,i)=>pair(r.n+(r.hi?' (대상지)':''),r,i?[]:[g],i?0:rs.length*2,r.hi,r.hi))})
-          :s.rows.flatMap(r=>pair(r.n+(r.hi?' (대상지)':''),r,[],0,r.hi,r.hi))),
-          ...(s.hasGu?pair('',totR,['합계'],2,true,false):pair('합계',totR,[],0,true,false))],notes,src:SRC.pop});
+            return rs.map((r,i)=>{const c=[r.n+(r.hi?' (대상지)':''),...rowV(r)];return i?{hi:r.hi,y:r.hi,cont:true,c}:{hi:r.hi,y:r.hi,span:rs.length,c:[g,...c]}})})
+          :s.rows.map(r=>({hi:r.hi,y:r.hi,c:[r.n+(r.hi?' (대상지)':''),...rowV(r)]}))),
+          {hi:true,c:[...(s.hasGu?['합계','']:['합계']),...rowV(totR)]}],notes,src:SRC.pop});
   const cxRows=s.cx.flatMap(c=>{const hi=s.bjds.includes(c['법정동']),y=hi;
     const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,'']);
     const head=[c['모집공고일'].replace(/^\d\d(\d\d)-(\d\d)-\d\d$/,"'$1.$2"),(c['법정동']||'미상'),c['단지명'],c['시공사_시평'],c['총공급세대']];
@@ -240,7 +242,7 @@ function render(){
   ].map(([k,v,d,sub])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="d">${d}</div><div class="sub">${sub}</div></div>`).join('');
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
-  const T=t=>t.rows.length?`<div class="scroll"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${gridOf(t).map(g=>{const r=g.r;
+  const T=t=>t.rows.length?`<div class="scroll"><table class="${t.cls||''}"><thead>${t.hg?`<tr>${t.hg.map(h=>h.c?`<th colspan="${h.c}">${esc(h.t)}</th>`:`<th rowspan="2">${esc(h.t)}</th>`).join('')}</tr><tr>${hgSub(t).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:`<tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`}</thead><tbody>${gridOf(t).map(g=>{const r=g.r;
     const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${g.full.map((v,i)=>{if(g.vm[i]==='C')return '';const rs=g.rs[i]?` rowspan="${g.rs[i]}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<(t.gbN??t.merge)?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
   const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
   $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
@@ -296,6 +298,7 @@ function sheet(wb,name,head,rows,src,hi){const ws=wb.addWorksheet(name.slice(0,3
   ws.eachRow((r,i)=>{if(i>1)r.eachCell(c=>{c.font={name:'맑은 고딕',size:9,bold:!!hi?.[i-2]};if(typeof c.value==='number')c.numFmt=Number.isInteger(c.value)?'#,##0':'#,##0.00'})});
   ws.columns.forEach((c,i)=>c.width=Math.min(42,Math.max(9,...[head[i],...rows.slice(0,200).map(r=>r[i])].map(v=>String(v??'').length*1.6))));
   ws.views=[{state:'frozen',ySplit:1}];if(src){ws.addRow([]);ws.addRow(['※출처: '+src]).font={name:'맑은 고딕',size:8}}return ws}
+function hgSub(t){let i=0;return t.hg.flatMap(h=>{const n=h.c||1,x=h.c?t.head.slice(i,i+n):[];i+=n;return x})}
 function gridOf(t){const M=t.merge||0,n=t.head.length,cover=Array(n).fill(0);   // 행별 전체 칸·세로병합(R 시작/C 계속)
   return t.rows.map(r=>{const off=r.off??(r.cont?M:0),full=Array(n).fill(null),rs={},vm=[];r.c.forEach((v,k)=>full[k+off]=v);
     for(let i=0;i<n;i++){if(cover[i]>0){vm[i]='C';cover[i]--;continue}const sp=r.rs?.[i]??(!r.cont&&i<M&&r.span>1?r.span:1);if(sp>1){rs[i]=sp;vm[i]='R';cover[i]=sp-1}}
@@ -303,7 +306,7 @@ function gridOf(t){const M=t.merge||0,n=t.head.length,cover=Array(n).fill(0);   
 function sheetT(wb,t){const M=t.merge||0,xv=v=>{const p=cp(v);if(p.some(q=>q[1]))return{richText:p.map(([x,r])=>({text:x,font:{name:'맑은 고딕',size:9,bold:r,color:{argb:r?'FFD00000':'FF000000'}}}))};
     if(v&&typeof v==='object')v=cellTxt(v);return v==null?null:num(v)};
   const GR=gridOf(t),rows=GR.map(g=>g.full.map(xv));
-  const ws=sheet(wb,t.title.replace(/[\\/?*\[\]:]/g,''),t.head,rows,t.src,t.rows.map(r=>r.hi));if(t.gb)t.rows.forEach((r,k)=>{const c=ws.getCell(k+2,1);c.font={...c.font,bold:true};c.alignment={vertical:'middle',horizontal:'center'}});
+  const ws=sheet(wb,t.title.replace(/[\\/?*\[\]:]/g,''),t.headX||t.head,rows,t.src,t.rows.map(r=>r.hi));if(t.gb)t.rows.forEach((r,k)=>{const c=ws.getCell(k+2,1);c.font={...c.font,bold:true};c.alignment={vertical:'middle',horizontal:'center'}});
   GR.forEach((g,k)=>Object.entries(g.rs).forEach(([i,n])=>ws.mergeCells(k+2,+i+1,k+1+n,+i+1)));
   t.rows.forEach((r,k)=>ws.getRow(k+2).eachCell({includeEmpty:true},c=>{if(c.value&&c.value.richText)c.font=undefined;if(r.y&&(t.yTo?c.col<=t.yTo:t.yFrom?c.col>t.yFrom:true))c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}}}));return ws}
 const num=v=>typeof v==='string'&&/^-?[\d,]+(\.\d+)?$/.test(v)?Number(v.replace(/,/g,'')):v;
@@ -355,11 +358,17 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
   const tr=(t,o={})=>new d.TextRun({text:String(t??''),font:F,size:o.size??BODY,bold:o.bold,color:o.color??'000000'});
   const P=(t,o={})=>new d.Paragraph({spacing:{before:o.before??0,after:o.after??80},keepNext:o.keepNext,children:[tr(t,o)]});
   const tbl=t=>{const tot=t.ws.reduce((a,b)=>a+b,0),cw=t.ws.map(w=>Math.floor(w/tot*TW));
-    const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:25,bottom:25,left:50,right:50},verticalAlign:d.VerticalAlign.CENTER,
-      children:[new d.Paragraph({alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TBL,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TBL,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
+    const TS=t.fs||TBL,MG=t.fs?28:50;
+    const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:25,bottom:25,left:MG,right:MG},verticalAlign:d.VerticalAlign.CENTER,
+      children:[new d.Paragraph({alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TS,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TS,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
     const M=t.merge||0;
     return new d.Table({width:{size:TW,type:d.WidthType.DXA},columnWidths:cw,layout:d.TableLayoutType.FIXED,borders:{top:B,bottom:B,insideHorizontal:B,insideVertical:B,left:N,right:N},
-      rows:[new d.TableRow({tableHeader:true,children:t.head.map((h,i)=>cell(h,i,{head:1,fill:'009999'}))}),
+      rows:[...(t.hg?(()=>{let i=0;const r1=[],r2=[];t.hg.forEach(h=>{const n=h.c||1;
+              if(h.c){r1.push(new d.TableCell({columnSpan:n,width:{size:cw.slice(i,i+n).reduce((a,b)=>a+b,0),type:d.WidthType.DXA},shading:{type:d.ShadingType.CLEAR,fill:'009999',color:'auto'},verticalAlign:d.VerticalAlign.CENTER,margins:{top:25,bottom:25,left:50,right:50},
+                children:[new d.Paragraph({alignment:d.AlignmentType.CENTER,children:[tr(h.t,{size:TS,bold:true,color:'FFFFFF'})]})]}));for(let k=i;k<i+n;k++)r2.push(cell(t.head[k],k,{head:1,fill:'009999'}))}
+              else{r1.push(cell(h.t,i,{head:1,fill:'009999',vm:d.VerticalMergeType.RESTART}));r2.push(cell('',i,{head:1,fill:'009999',vm:d.VerticalMergeType.CONTINUE}))}i+=n});
+            return [new d.TableRow({tableHeader:true,children:r1}),new d.TableRow({tableHeader:true,children:r2})]})()
+          :[new d.TableRow({tableHeader:true,children:t.head.map((h,i)=>cell(h,i,{head:1,fill:'009999'}))})]),
         ...gridOf(t).map((g,k,GA)=>{const r=g.r,full=g.full.map(v=>v??'');
           return new d.TableRow({cantSplit:true,children:full.map((v,i)=>cell(v,i,{fill:r.y&&(t.yTo?i<t.yTo:t.yFrom?i>=t.yFrom:true)?'FFF2CC':t.plain?undefined:i<t.lc||(r.hi&&!t.yTo)?'EDEDED':undefined,bold:r.hi||(t.gb&&i<(t.gbN??M)),
             keep:!!GA[k+1]?.vm.some((v,j)=>v==='C'&&j>=(t.keepFrom??0)),vm:g.vm[i]==='C'?d.VerticalMergeType.CONTINUE:g.vm[i]==='R'?d.VerticalMergeType.RESTART:undefined}))})})]})};
