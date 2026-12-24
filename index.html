@@ -100,6 +100,7 @@ async function load(){
   const names=['meta','regions','pop','complex','unsold','sipyung'];let got=0;
   const res=await Promise.all(names.map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()}).then(j=>{got++;msg(`데이터 불러오는 중 ${got}/${names.length}`);return j})));
   names.forEach((n,i)=>D[n]=res[i]);
+  D.trade=await fetch('data/trade.json').then(r=>r.ok?r.json():null).catch(()=>null)||{meta:{},rows:[]};
   LASTPOP=D.meta['인구기준'].at(-1);
   const ORDER=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
   fill($('#sSido'),ORDER.filter(x=>D.regions[x]).concat(Object.keys(D.regions).filter(x=>!ORDER.includes(x))));
@@ -155,7 +156,7 @@ function build(){
 }
 
 // ---------------- 보고서 모델: 화면과 워드가 같은 내용을 씀 ----------------
-const SRC={pop:'행정안전부 주민등록 인구 및 세대현황(행정동별)',sup:'한국부동산원 청약홈 APT 분양정보·청약경쟁률',sp:'2026 시공능력평가(국토교통부)',uns:'국토교통부 미분양주택현황보고(KOSIS)'};
+const SRC={rt:'국토교통부 아파트·오피스텔 매매 실거래가, 공동주택관리정보시스템(K-apt)',pop:'행정안전부 주민등록 인구 및 세대현황(행정동별)',sup:'한국부동산원 청약홈 APT 분양정보·청약경쟁률',sp:'2026 시공능력평가(국토교통부)',uns:'국토교통부 미분양주택현황보고(KOSIS)'};
 function report(){
   const s=S,yA=s.yms[0],yZ=s.yms.at(-1),t0=s.tot[yA],tN=s.tot[yZ];
   const chg=(a,b)=>{const p=pct(a,b);if(p==null||isNaN(p))return '비교 불가';const v=fmt(Math.abs(p),1);return p>0?`${v}% 증가`:p<0?`${v}% 감소`:'변동 없음'};
@@ -186,6 +187,24 @@ function report(){
   const dLine=tsup5?`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 법정동 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
   const gsup5=s.supY.reduce((a,b)=>a+b.gsup,0),gn=s.cx.filter(c=>c._gu===s.guT).length;
   const gLine=gsup5?`■ 대상지가 속한 ${s.guT}에서는 같은 기간 ${gn}개 단지 ${fmt(gsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(gsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 ${s.guT}에서는 같은 기간 분양세대가 없음(0세대)`;
+  // 3. 실거래가
+  const TR=(D.trade.rows||[]).filter(r=>r.sd===s.sido&&r.u===s.unit),EFF={A:0.75,O:0.5},per=D.trade.meta?.['기간']||'';
+  const rtL=p=>p?`'${p.slice(2,4)}.${p.slice(4,6)}~'${p.slice(9,11)}.${p.slice(11,13)}`:'';
+  const trRow=(r,hl)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n+(hl?' *':''),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',`${fmt(r.ar,2)}(${Math.round(r.ar/EFF[r.k]/3.305785)}평)`,r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
+  const top=a=>a.slice().sort((x,y)=>y.pp-x.pp).slice(0,10);
+  const tD=top(TR.filter(r=>s.bjds.includes(r.b))),tS=top(TR);
+  const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','평형(전용㎡)','층수','평당가(만원)','거래일자'],trWs=[0.8,2.25,0.85,1.6,0.75,1.5,0.65,1.0,1.1];
+  const trNotes=[`주1) 최근 1년(${rtL(per)}) 매매 실거래 중 단지별 대표거래 1건: 아파트는 전용 84㎡(없으면 59㎡, 그 외 84㎡에 가장 가까운 면적), 오피스텔은 거래가 가장 많은 면적 기준`,
+    '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
+    '주3) 평당가는 공급면적 추정 기준(아파트 전용률 75%, 오피스텔 전용률 50% 가정), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
+  const bjTxt=s.bjds.length?s.bjds.join('·'):s.dong;
+  const trSec=per?{h:`3. ${s.unit} 실거래가 현황`,
+    lines:[tD.length?`■ 대상지 포함 법정동(${bjTxt}) 최근 1년 대표거래 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 포함 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
+           ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
+    charts:[],chartNotes:[],chartSrc:'',
+    tables:[{title:`1) ${s.gd}(행정동) 실거래가 Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:trNotes,src:SRC.rt+', '+SRC.sp},
+            {title:`2) ${s.unit} 실거래가 Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tS.map(r=>trRow(r,s.bjds.includes(r.b))),empty:'■ 최근 1년 매매 거래 없음',
+             notes:[`주1) 노란 음영(*)은 대상지 포함 법정동(${bjTxt}) 단지`],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
     if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
@@ -211,7 +230,8 @@ function report(){
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
          notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
         {title:'3) 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
-         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[],src:SRC.uns}]}
+         rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[],src:SRC.uns}]},
+      ...(trSec?[trSec]:[])
     ]};
 }
 const cellTxt=v=>v===''?'':v==null?'-':typeof v==='number'?(Number.isInteger(v)?fmt(v):fmt(v,2)):typeof v==='object'?cp(v).map(p=>p[0]).join(''):String(v);
@@ -242,7 +262,7 @@ function render(){
     const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${g.full.map((v,i)=>{if(g.vm[i]==='C')return '';const rs=g.rs[i]?` rowspan="${g.rs[i]}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<(t.gbN??t.merge)?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
   const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
   $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
-    <div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}
+    ${sec.charts.length?`<div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}`:''}
     ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${T(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
   R.secs.forEach(sec=>sec.charts.forEach(c=>drawFig($('#fig'+c.id+' svg'),c)));
 }
@@ -322,6 +342,8 @@ $('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=awa
     S.cx.map(c=>[c['모집공고일'],(c['법정동']||'미상')+(c['동_추정']?'*':''),c['단지명'],c['시공사_시평'],c['총공급세대'],c['일반공급'],c['특별공급'],c['타입1']||null,c['타입1_평당가'],c['타입2']||null,c['타입2_평당가'],c['1순위_평균경쟁률'],c['최고경쟁률'],c['최고경쟁률_타입']||null,c['입주예정'],c['주소'],c['시행사'],c['주택구분'],c['청약홈링크']]),SRC.sup);
   const ids=new Set(S.cx.map(c=>c['HOUSE_MANAGE_NO'])),nm=Object.fromEntries(S.cx.map(c=>[c['HOUSE_MANAGE_NO'],c['단지명']]));
   sheet(wb,'분양_주택형',['단지명','주택형','전용(㎡)','공급면적(㎡)','일반공급','특별공급','세대','최고분양가(만원)','평당가(만원)','1순위 경쟁률'],D.types.filter(t=>ids.has(t['HOUSE_MANAGE_NO'])).map(t=>[nm[t['HOUSE_MANAGE_NO']],String(t['HOUSE_TY']).replace(/^0*(\d+)(\.\d+)?\s*/,'$1'),t['전용'],t['공급면적'],t['일반'],t['특공'],t['세대'],t['분양가'],t['평당가'],t['경쟁률']]),SRC.sup);
+  {const tr=(D.trade.rows||[]).filter(r=>r.sd===S.sido&&r.u===S.unit).sort((x,y)=>y.pp-x.pp);if(tr.length)sheet(wb,'실거래_단지별대표',['구분','법정동','단지명','입주년도','시공사(시평)','세대수','전용(㎡)','층','거래금액(만원)','평당가(만원,공급추정)','거래일','1년 거래건수'],
+    tr.map(r=>[r.k==='A'?'아파트':'오피스텔',r.b,r.n,r.y,r.c,r.h,r.ar,r.f,r.amt,r.pp,r.d,r.n12]),SRC.rt)}
   sheet(wb,'미분양_월별',['기준월',S.unit,S.sido+' 전체'],S.un.map(r=>[r['기준월'],r['미분양'],S.unS.find(x=>x['기준월']===r['기준월'])?.['미분양']??null]),SRC.uns);
   sheet(wb,'시평순위_2026',['순위','업체명','평가액(억원)','순위변동'],D.sipyung.map(r=>[r['순위'],r['업체명'],r['평가액_억원'],r['순위변동']]),'국토교통부 2026 시공능력평가 보도자료(토목건축 상위 100위)');
   await save(`데이터전체_${place()}.xlsx`,new Blob([await wb.xlsx.writeBuffer()]))}));
@@ -372,12 +394,12 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
   const note=t=>P(t,{size:NOTE,before:40,after:20}),src=t=>P('※출처: '+t,{size:NOTE,after:220,before:40});
   const kids=[];
   R.secs.forEach((sec,si)=>{kids.push(P(sec.h,{size:24,bold:true,before:si?240:0,after:100,keepNext:true}));sec.lines.forEach((l,i)=>kids.push(P(l,{after:i===sec.lines.length-1?100:80})));
-    kids.push(P(`@@CHARTS${sec.charts[0].id}@@`,{keepNext:true}));sec.chartNotes.forEach(n=>kids.push(note(n)));kids.push(src(sec.chartSrc));
+    if(sec.charts.length){kids.push(P(`@@CHARTS${sec.charts[0].id}@@`,{keepNext:true}));sec.chartNotes.forEach(n=>kids.push(note(n)));kids.push(src(sec.chartSrc))}
     sec.tables.forEach(t=>{kids.push(P(t.title,{bold:true,before:120,after:60,keepNext:true}));kids.push(t.rows.length?tbl(t):P(t.empty));t.notes.forEach(n=>kids.push(note(n)));kids.push(src(t.src))})});
   const doc=new d.Document({styles:{default:{document:{run:{font:F,size:BODY}}}},sections:[{properties:{page:{size:{orientation:d.PageOrientation.PORTRAIT,width:11906,height:16838},margin:{top:1000,bottom:1000,left:850,right:850}}},children:kids}]});
   const z=await Z.loadAsync(await d.Packer.toBlob(doc));
   let xml=await z.file('word/document.xml').async('string'),rels=await z.file('word/_rels/document.xml.rels').async('string'),ct=await z.file('[Content_Types].xml').async('string');
-  for(const sec of R.secs){const two=sec.charts.length>1,cx=two?3150000:6300000,cy=two?2500000:2700000;let runs='';
+  for(const sec of R.secs){if(!sec.charts.length)continue;const two=sec.charts.length>1,cx=two?3150000:6300000,cy=two?2500000:2700000;let runs='';
     for(const c of sec.charts){const id=c.id,rid='rIdChart'+id;runs+=chartRun(rid,id,cx,cy);
       z.file(`word/charts/chart${id}.xml`,chartXml({...c,small:two}));
       z.file(`word/charts/_rels/chart${id}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/package" Target="../embeddings/Microsoft_Excel_Worksheet${id}.xlsx"/></Relationships>`);
