@@ -190,17 +190,17 @@ function report(){
   // 3. 실거래가
   const TR=(D.trade.rows||[]).filter(r=>r.sd===s.sido&&r.u===s.unit),EFF={A:0.75,O:0.5},per=D.trade.meta?.['기간']||'';
   const rtL=p=>p?`'${p.slice(2,4)}.${p.slice(4,6)}~'${p.slice(9,11)}.${p.slice(11,13)}`:'';
-  const trRow=(r,hl)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n+(hl?' *':''),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',`${fmt(r.ar,2)}(${Math.round(r.ar/EFF[r.k]/3.305785)}평)`,r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
+  const trRow=(r,hl)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n+(hl?' *':''),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',`${fmt(r.ar,2)}(${fmt(r.ar/3.305785,1)}평)`,r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
   const top=a=>a.slice().sort((x,y)=>y.pp-x.pp).slice(0,10);
   const tD=top(TR.filter(r=>s.bjds.includes(r.b))),tS=top(TR);
-  const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','평형(전용㎡)','층수','평당가(만원)','거래일자'],trWs=[0.8,2.25,0.85,1.6,0.75,1.5,0.65,1.0,1.1];
+  const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','평형(전용㎡)','층수','전용 평당가(만원)','거래일자'],trWs=[0.8,2.25,0.85,1.6,0.75,1.5,0.65,1.0,1.1];
   const trNotes=[`주1) 최근 1년(${rtL(per)}) 매매 실거래 중 단지별 대표거래 1건: 아파트는 전용 84㎡(없으면 59㎡, 그 외 84㎡에 가장 가까운 면적), 오피스텔은 거래가 가장 많은 면적 기준`,
     '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
-    '주3) 평당가는 공급면적 추정 기준(아파트 전용률 75%, 오피스텔 전용률 50% 가정), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
+    '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
   const bjTxt=s.bjds.length?s.bjds.join('·'):s.dong;
   const trSec=per?{h:`3. ${s.unit} 실거래가 현황`,
-    lines:[tD.length?`■ 대상지 포함 법정동(${bjTxt}) 최근 1년 대표거래 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 포함 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
-           ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
+    lines:[tD.length?`■ 대상지 포함 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 포함 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
+           ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
     tables:[{title:`1) ${s.gd}(행정동) 실거래가 Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:trNotes,src:SRC.rt+', '+SRC.sp},
             {title:`2) ${s.unit} 실거래가 Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tS.map(r=>trRow(r,s.bjds.includes(r.b))),empty:'■ 최근 1년 매매 거래 없음',
@@ -342,7 +342,7 @@ $('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=awa
     S.cx.map(c=>[c['모집공고일'],(c['법정동']||'미상')+(c['동_추정']?'*':''),c['단지명'],c['시공사_시평'],c['총공급세대'],c['일반공급'],c['특별공급'],c['타입1']||null,c['타입1_평당가'],c['타입2']||null,c['타입2_평당가'],c['1순위_평균경쟁률'],c['최고경쟁률'],c['최고경쟁률_타입']||null,c['입주예정'],c['주소'],c['시행사'],c['주택구분'],c['청약홈링크']]),SRC.sup);
   const ids=new Set(S.cx.map(c=>c['HOUSE_MANAGE_NO'])),nm=Object.fromEntries(S.cx.map(c=>[c['HOUSE_MANAGE_NO'],c['단지명']]));
   sheet(wb,'분양_주택형',['단지명','주택형','전용(㎡)','공급면적(㎡)','일반공급','특별공급','세대','최고분양가(만원)','평당가(만원)','1순위 경쟁률'],D.types.filter(t=>ids.has(t['HOUSE_MANAGE_NO'])).map(t=>[nm[t['HOUSE_MANAGE_NO']],String(t['HOUSE_TY']).replace(/^0*(\d+)(\.\d+)?\s*/,'$1'),t['전용'],t['공급면적'],t['일반'],t['특공'],t['세대'],t['분양가'],t['평당가'],t['경쟁률']]),SRC.sup);
-  {const tr=(D.trade.rows||[]).filter(r=>r.sd===S.sido&&r.u===S.unit).sort((x,y)=>y.pp-x.pp);if(tr.length)sheet(wb,'실거래_단지별대표',['구분','법정동','단지명','입주년도','시공사(시평)','세대수','전용(㎡)','층','거래금액(만원)','평당가(만원,공급추정)','거래일','1년 거래건수'],
+  {const tr=(D.trade.rows||[]).filter(r=>r.sd===S.sido&&r.u===S.unit).sort((x,y)=>y.pp-x.pp);if(tr.length)sheet(wb,'실거래_단지별대표',['구분','법정동','단지명','입주년도','시공사(시평)','세대수','전용(㎡)','층','거래금액(만원)','전용 평당가(만원)','거래일','1년 거래건수'],
     tr.map(r=>[r.k==='A'?'아파트':'오피스텔',r.b,r.n,r.y,r.c,r.h,r.ar,r.f,r.amt,r.pp,r.d,r.n12]),SRC.rt)}
   sheet(wb,'미분양_월별',['기준월',S.unit,S.sido+' 전체'],S.un.map(r=>[r['기준월'],r['미분양'],S.unS.find(x=>x['기준월']===r['기준월'])?.['미분양']??null]),SRC.uns);
   sheet(wb,'시평순위_2026',['순위','업체명','평가액(억원)','순위변동'],D.sipyung.map(r=>[r['순위'],r['업체명'],r['평가액_억원'],r['순위변동']]),'국토교통부 2026 시공능력평가 보도자료(토목건축 상위 100위)');
