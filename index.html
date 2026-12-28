@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>인구 및 분양현황 5개년 분석</title>
+<title>분양성 분석</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -37,14 +37,14 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 </style>
 <header class="top"><div class="wrap">
   <div class="sel">
-    <span class="brand"><b>■</b> 인구 및 분양현황 5개년 분석</span>
+    <span class="brand"><b>■</b> 분양성 분석</span>
     <select id="sSido" aria-label="시도"></select>
     <select id="sUnit" aria-label="시군구"></select>
-    <select id="sDong" aria-label="대상지 행정동"></select>
+    <select id="sDong" aria-label="대상지 법정동"></select><span class="sdl">법정동</span>
   </div>
   <div class="dl">
-    <button id="bDoc" type="button"><b>Download</b><small>인구및분양_[지역].docx</small></button>
-    <button id="bXls" type="button"><b>Download</b><small>인구및분양_[지역].xlsx</small></button>
+    <button id="bDoc" type="button"><b>Download</b><small>분양성분석_[지역].docx</small></button>
+    <button id="bXls" type="button"><b>Download</b><small>분양성분석_[지역].xlsx</small></button>
     <button id="bAll" type="button"><b>Download</b><small>데이터전체_[지역].xlsx</small></button>
   </div>
   <div id="msg" role="status">데이터를 불러오는 중…</div>
@@ -54,6 +54,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
 .kpi{padding:14px 16px 6px 0}.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line)}
 .kpi .v{font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.1}.kpi .k{font-size:13px;color:var(--mute)}.kpi .d{font-size:14px}.kpi .sub{font-size:12.5px;color:var(--mute);margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
+.sdl{font-size:13px;color:var(--mute);margin-left:-2px;white-space:nowrap}.sum{border-top:2px solid var(--ink);padding:12px 0 2px;margin:0}.sum li{list-style:none;font-size:15px;line-height:1.6;margin:0 0 6px}.sum b{margin-right:4px}
 .up{color:var(--good)}.dn{color:var(--bad)}.kfoot{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0;border-left:0}}
 </style>
@@ -201,7 +202,7 @@ function report(){
     '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
     '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
   const bjTxt=s.bjd;
-  const trSec=per?{h:`3. ${s.unit} 실거래가 현황`,
+  const trSec=per?{h:`2. ${s.unit} 실거래가 현황`,
     lines:[tD.length?`■ 대상지 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
@@ -212,15 +213,15 @@ function report(){
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
     if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
     return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])}(${fmt(uR[1])}호) 대비 ${uc(uR[0],uR[1])}, ${ymT(s.unYm.at(-1))}(${fmt(uR.at(-1))}호) 대비 ${uc(uR[0],uR.at(-1))}함`};
-  return{dn,bjL,tv,
+  const R0={dn,bjL,tv,
     secs:[
-      {h:`1. ${s.unit} 인구 및 세대수`,
+      {h:`3. ${s.unit} 인구 및 세대수`,
        lines:[`■ ${s.unit} 인구는 ${ymT(yA)} 기준 ${fmt(t0['인구'])}명으로 ${ymT(yZ)}(${fmt(tN['인구'])}명) 대비 ${chg(t0['인구'],tN['인구'])}, 세대수는 ${fmt(t0['세대수'])}세대로 ${ymT(yZ)}(${fmt(tN['세대수'])}세대) 대비 ${chg(t0['세대수'],tN['세대수'])}함`,tLine],
        charts:[{id:1,title:s.unit,labels:yhC,bars:ysC.map(y=>s.tot[y]['인구']),line:ysC.map(y=>s.tot[y]['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true},
                {id:2,title:dn,labels:yhC,bars:ysC.map(y=>dv(y)['인구']),line:ysC.map(y=>dv(y)['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true}],
        chartNotes:[],chartSrc:SRC.pop,
        tables:[popTable('인구','1) 행정동별 인구',revN),popTable('세대수','2) 행정동별 세대수',revN)]},
-      {h:`2. ${s.unit} 분양현황`,
+      {h:`1. ${s.unit} 분양현황`,
        lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,...(s.guT?[gLine]:[]),dLine,uLine()],
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
@@ -236,6 +237,15 @@ function report(){
          rows:[{hi:true,c:[s.unit,...uR.slice().reverse(),uR.at(-1)?fmt(pct(uR[0],uR.at(-1)),2):'-']},{hi:false,c:[s.sido+' 전체',...uSido.slice().reverse(),uSido.at(-1)?fmt(pct(uSido[0],uSido.at(-1)),2):'-']}],notes:[],src:SRC.uns}]},
       ...(trSec?[trSec]:[])
     ]};
+  R0.secs.sort((a,b)=>parseInt(a.h)-parseInt(b.h));
+  // 요약 3줄(1. 분양 2. 실거래 3. 인구)
+  const shr=sup5?fmt(tsup5/sup5*100,1):'0';
+  const sm1=`1. 분양현황: '22.01~${lastSup} ${s.unit} ${s.cx.length}개 단지 ${fmt(sup5)}세대 분양, 대상지 ${s.bjd} ${fmt(tsup5)}세대(${shr}%)`+(uR[0]!=null?`, 미분양 ${ymT(s.unYm[0])} ${fmt(uR[0])}호(${ymT(s.unYm[1])} 대비 ${uc(uR[0],uR[1])})`:'');
+  const avg=a=>a.length?fmt(Math.round(a.reduce((t,r)=>t+r.pp,0)/a.length)):'-';
+  const sm2=!per?'2. 실거래가: 자료 없음':`2. 실거래가: 최근 1년(${rtL(per)}) `+(tD.length?`${s.bjd} 최고 전용 평당가 ${tD[0].n} ${fmt(tD[0].pp)}만원(Top${tD.length} 평균 ${avg(tD)}만원)`:`${s.bjd} 매매 거래 없음`)+(tS.length?`, ${s.unit} 최고 ${tS[0].n} ${fmt(tS[0].pp)}만원(Top10 평균 ${avg(tS)}만원)`:'');
+  const sm3=`3. 인구 및 세대: ${s.unit} 인구 ${ymT(yA)} ${fmt(t0['인구'])}명(${ymT(yZ)} 대비 ${chg(t0['인구'],tN['인구'])}), 관할 행정동(${hdL}) ${tv[yA]?fmt(tv[yA]['인구'])+'명':'-'}`+(tv[yA]&&tv[yZ]?`(${chg(tv[yA]['인구'],tv[yZ]['인구'])}), 세대수 ${fmt(tv[yA]['세대수'])}세대(${chg(tv[yA]['세대수'],tv[yZ]['세대수'])})`:'');
+  R0.summary=[sm1,sm2,sm3];
+  return R0;
 }
 const cellTxt=v=>v===''?'':v==null?'-':typeof v==='number'?(Number.isInteger(v)?fmt(v):fmt(v,2)):typeof v==='object'?cp(v).map(p=>p[0]).join(''):String(v);
 // 셀 = 값 | {v,red} | {parts:[[글자,적색여부],...]}
@@ -252,13 +262,9 @@ function render(){
   const pc=pct(dp,dp0),hc=pct(dh,dh0),cpc=pct(s.tot[y0]['인구'],s.tot[yN]['인구']),chc=pct(s.tot[y0]['세대수'],s.tot[yN]['세대수']);
   const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uNow=s.unRow(s.un)[0],uPrev=s.unRow(s.un)[1];
   const cl=v=>v==null?'':v>=0?'up':'dn';
-  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}(법정동)`;$('#kfoot').textContent=`*인구·세대수는 관할 행정동(${s.hds.join('·')||'-'}) 기준`;
-  $('#kpis').innerHTML=[
-    [`인구 ${ymL(y0)} · 관할 행정동*`,dp==null?'-':fmt(dp)+'명',`${ymL(yN)} 대비 <span class="${cl(pc)}">${sgn(pc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['인구'])}명 (<span class="${cl(cpc)}">${sgn(cpc)}</span>)`],
-    [`세대수 ${ymL(y0)} · 관할 행정동*`,dh==null?'-':fmt(dh),`${ymL(yN)} 대비 <span class="${cl(hc)}">${sgn(hc)}</span>`,`${esc(s.unit)} ${fmt(s.tot[y0]['세대수'])}세대 (<span class="${cl(chc)}">${sgn(chc)}</span>)`],
-    [`분양세대 '22~ · ${s.bjd}`,fmt(tsup5),`법정동 기준`,`${esc(s.unit)} ${fmt(sup5)}세대 · ${s.cx.length}개 단지`],
-    [`미분양 ${s.unYm[0]?`'${s.unYm[0].slice(2,4)}.${s.unYm[0].slice(4)}`:''} · ${s.unit} 전체`,uNow==null?'-':fmt(uNow)+'호',uPrev!=null?`전년말 ${fmt(uPrev)}호 대비 <span class="${uNow<=uPrev?'up':'dn'}">${uPrev?sgn(pct(uNow,uPrev)):'변동 없음'}</span>`:'',(s.guT?`구·읍면동 미공표`:`읍면동 미공표`)]
-  ].map(([k,v,d,sub])=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="d">${d}</div><div class="sub">${sub}</div></div>`).join('');
+  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}(법정동)`;
+  $('#kpis').className='';$('#kfoot').textContent='';
+  $('#kpis').innerHTML=`<ul class="sum">${R.summary.map(t=>{const k=t.indexOf(':');return `<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`}).join('')}</ul>`;
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
   const T=t=>t.rows.length?`<div class="scroll"><table class="${t.cls||''}"><thead>${t.hg?`<tr>${t.hg.map(h=>h.c?`<th colspan="${h.c}">${esc(h.t)}</th>`:`<th rowspan="2">${esc(h.t)}</th>`).join('')}</tr><tr>${hgSub(t).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:`<tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`}</thead><tbody>${gridOf(t).map(g=>{const r=g.r;
@@ -310,7 +316,7 @@ const XL=()=>lib('xl','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exce
 const DX=()=>lib('dx','https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js','docx');
 const ZP=()=>lib('zp','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
 const place=()=>{const s=S||{};return [...new Set([s.sido,s.unit,s.gd].filter(Boolean))].join(' ').replace(/[\\/:*?"<>|]/g,'')};
-const fname=ext=>`인구및분양_${place()}.${ext}`;
+const fname=ext=>`분양성분석_${place()}.${ext}`;
 async function save(name,blob){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msg(name+' 다운로드');return}try{await dl.save({filename:name,data:blob});msg(name+' 저장됨')}catch(e){msg(e?.code==='declined'?'저장 취소됨':'저장 실패: '+(e?.message||e?.code||e))}}
 async function run(btn,fn){btn.disabled=true;msg('파일 만드는 중…');try{await fn()}catch(e){console.error(e);msg('파일 생성 실패: '+e.message)}finally{btn.disabled=false}}
 function sheet(wb,name,head,rows,src,hi){const ws=wb.addWorksheet(name.slice(0,31));ws.addRow(head);rows.forEach(r=>ws.addRow(r));
@@ -395,7 +401,7 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
           return new d.TableRow({cantSplit:true,children:full.map((v,i)=>cell(v,i,{fill:r.y&&(t.yTo?i<t.yTo:t.yFrom?i>=t.yFrom:true)?'FFF2CC':t.plain?undefined:i<t.lc||(r.hi&&!t.yTo)?'EDEDED':undefined,bold:r.hi||(t.gb&&i<(t.gbN??M)),
             keep:!!GA[k+1]?.vm.some((v,j)=>v==='C'&&j>=(t.keepFrom??0)),vm:g.vm[i]==='C'?d.VerticalMergeType.CONTINUE:g.vm[i]==='R'?d.VerticalMergeType.RESTART:undefined}))})})]})};
   const note=t=>P(t,{size:NOTE,before:40,after:20}),src=t=>P('※출처: '+t,{size:NOTE,after:220,before:40});
-  const kids=[];
+  const kids=[P('요약',{size:24,bold:true,after:100,keepNext:true}),...R.summary.map((t,i)=>{const k=t.indexOf(':');return new d.Paragraph({spacing:{after:i===2?240:80},children:[tr(t.slice(0,k+1),{bold:true}),tr(t.slice(k+1))]})})];
   R.secs.forEach((sec,si)=>{kids.push(P(sec.h,{size:24,bold:true,before:si?240:0,after:100,keepNext:true}));sec.lines.forEach((l,i)=>kids.push(P(l,{after:i===sec.lines.length-1?100:80})));
     if(sec.charts.length){kids.push(P(`@@CHARTS${sec.charts[0].id}@@`,{keepNext:true}));sec.chartNotes.forEach(n=>kids.push(note(n)));kids.push(src(sec.chartSrc))}
     sec.tables.forEach(t=>{kids.push(P(t.title,{bold:true,before:120,after:60,keepNext:true}));kids.push(t.rows.length?tbl(t):P(t.empty));t.notes.forEach(n=>kids.push(note(n)));kids.push(src(t.src))})});
