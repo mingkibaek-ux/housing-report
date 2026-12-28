@@ -1,0 +1,10 @@
+# 관련이 적거나 중복이라 뺀 기사. 형식: 사업장id 주소 (다시 수집하지 않음)
+hangdong https://www.incheonilbo.com/news/articleView.html?idxno=1340226
+hangdong https://www.incheonilbo.com/news/articleView.html?idxno=1340225
+jeju https://www.headlinejeju.co.kr/news/articleView.html?idxno=604426
+hangdong https://www.klnews.co.kr/news/articleView.html?idxno=324266
+anyang https://www.joongboo.com/news/articleView.html?idxno=363745535
+jeju https://m.news.nate.com/view/20261214n04555
+pyeongtaek https://www.fnnews.com/news/202612031819483704
+chungju https://www.jbnews.com/news/articleView.html?idxno=1506225
+pyeongtaek https://m.news.nate.com/view/20260611n30495

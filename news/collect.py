@@ -7,6 +7,7 @@ from email.utils import parsedate_to_datetime
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE / "data" / "news.json"
+DROP = HERE / "exclude.txt"          # 관련이 적어 뺀 기사: "사업장id 주소" 한 줄씩, 다시 수집하지 않는다
 KST = timezone(timedelta(hours=9))
 KEEP_DAYS, MAX_PER_SITE = 365, 200
 
@@ -116,13 +117,22 @@ def similar(a, b):
 def key(u):
     return re.sub(r"^https?://(www\.|m\.)?", "", u).rstrip("/")
 
+def dropped():
+    rows = [l.split(None, 1) for l in DROP.read_text("utf-8").splitlines() if l.strip() and not l.startswith("#")] if DROP.exists() else []
+    return {(p, key(u.strip())) for p, u in rows}
+
+def is_direct(site, *texts):
+    """사업장 자체를 다룬 기사인지. 제목·요약에 사업장 고유 명칭이 있을 때만 참."""
+    return bool(site.get("direct") and any(re.search(site["direct"], t or "") for t in texts))
+
 def main():
     now = datetime.now(KST)
     cutoff = (now - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     today = now.strftime("%Y-%m-%d")
     sites = json.loads((HERE / "sites.json").read_text("utf-8"))
     data = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"items": []}
-    items = [i for i in data["items"] if i["d"] >= cutoff]
+    drop = dropped()
+    items = [i for i in data["items"] if i["d"] >= cutoff and (i["p"], key(i["u"])) not in drop]
     feeds = [l.strip() for l in (HERE / "feeds.txt").read_text("utf-8").splitlines() if "|" in l and not l.startswith("#")]
     with ThreadPoolExecutor(8) as ex:
         res = list(ex.map(fetch, feeds))
@@ -133,17 +143,22 @@ def main():
         mine = [i for i in items if i["p"] == site["id"]]
         seen = {key(u) for i in mine for u in [i["u"], *i.get("m", [])]}
         for a in arts:
-            if key(a["u"]) in seen:
+            if key(a["u"]) in seen or (site["id"], key(a["u"])) in drop:
                 continue
             cat = classify(a, site)
             if not cat:
                 continue
             seen.add(key(a["u"]))
+            direct = is_direct(site, a["t"], a["x"])
             dup = next((i for i in mine if similar(i, a) and bool(risk(i["t"])) == bool(risk(a["t"]))), None)
             if dup:                              # 같은 보도의 다른 매체 기사는 묶음으로 처리
                 dup.setdefault("m", []).append(a["u"])
+                if direct:
+                    dup["k"] = 1
                 continue
             it = dict(p=site["id"], d=a["d"], c=cat, t=a["t"], s=a["s"], u=a["u"])
+            if direct:
+                it["k"] = 1
             mine.append(it); items.append(it); added += 1
     items.sort(key=lambda i: i["d"], reverse=True)
     n, kept = {}, []
