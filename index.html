@@ -141,8 +141,8 @@ async function load(){
   LASTPOP=D.meta['인구기준'].at(-1);
   const ORDER=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
   fill($('#sSido'),ORDER.filter(x=>D.regions[x]).concat(Object.keys(D.regions).filter(x=>!ORDER.includes(x))));
-  let init={sido:'강원',unit:'원주시',dong:'단구동'};
-  try{const s=JSON.parse(localStorage.getItem('sel')||'null');if(s&&D.regions[s.sido]?.[s.unit])init=s}catch(e){}
+  let init={sido:'대구',unit:'수성구',dong:'범어동'};   // 기본화면
+
   $('#sSido').value=init.sido;onSido(init.unit,init.dong);
   msg(`기준: 인구 ${ymL(LASTPOP)} · 미분양 '${D.meta['미분양최신'].slice(2,4)}.${D.meta['미분양최신'].slice(4)} · 청약 ${D.meta['공급최신']} · 매월 1회 갱신`);
   $('#foot').textContent=`자료: 행정안전부 주민등록 인구, 한국부동산원 청약홈, 국토교통부 미분양주택현황(KOSIS), ${D.meta['시평']}. 법정동↔행정동 연계는 국가데이터처 법정동 연계정보. 매월 1회 자동 갱신.`;
