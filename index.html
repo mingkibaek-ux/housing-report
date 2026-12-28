@@ -135,9 +135,9 @@ const msg=t=>{$('#msg').textContent=t};
 // ---------------- 데이터 로드·선택 ----------------
 async function load(){
   const names=['meta','regions','pop','complex','unsold','sipyung'];let got=0;
-  const res=await Promise.all(names.map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()}).then(j=>{got++;msg(`데이터 불러오는 중 ${got}/${names.length}`);return j})));
+  const res=await Promise.all(names.map(n=>fetch(`data/${n}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()}).then(j=>{got++;msg(`데이터 불러오는 중 ${got}/${names.length}`);return j})));
   names.forEach((n,i)=>D[n]=res[i]);
-  D.trade=await fetch('data/trade.json').then(r=>r.ok?r.json():null).catch(()=>null)||{meta:{},rows:[]};
+  D.trade=await fetch('data/trade.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)||{meta:{},rows:[]};
   LASTPOP=D.meta['인구기준'].at(-1);
   const ORDER=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
   fill($('#sSido'),ORDER.filter(x=>D.regions[x]).concat(Object.keys(D.regions).filter(x=>!ORDER.includes(x))));
@@ -393,7 +393,7 @@ $('#bXls').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=awa
 
 // 데이터전체.xlsx — 원자료
 $('#bAll').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
-  if(!D.types){msg('주택형 자료 불러오는 중…');D.types=await fetch('data/types.json').then(r=>r.json())}
+  if(!D.types){msg('주택형 자료 불러오는 중…');D.types=await fetch('data/types.json',{cache:'no-cache'}).then(r=>r.json())}
   const pr=D.pop.filter(r=>r['시도']===S.sido&&r['단위']===S.unit);const gm=gmap(),hg=Object.keys(gm).length>0;sheet(wb,'인구_원자료',[...(hg?['구']:[]),'행정동','기준월','인구','세대수'],pr.map(r=>[...(hg?[gm[r['행정동']]||'']:[]),r['행정동'],r['기준'],r['인구'],r['세대수']]),SRC.pop);
   sheet(wb,'분양_단지',['모집공고일','법정동','단지명','시공사(시평순위)','분양세대','일반공급','특별공급','주요타입①','평당가①(만원)','주요타입②','평당가②(만원)','1순위 평균경쟁률','최고경쟁률','최고경쟁률 타입','입주예정','주소','시행사','주택구분','청약홈링크'],
     S.cx.map(c=>[c['모집공고일'],(c['법정동']||'미상')+(c['동_추정']?'*':''),c['단지명'],c['시공사_시평'],c['총공급세대'],c['일반공급'],c['특별공급'],c['타입1']||null,c['타입1_평당가'],c['타입2']||null,c['타입2_평당가'],c['1순위_평균경쟁률'],c['최고경쟁률'],c['최고경쟁률_타입']||null,c['입주예정'],c['주소'],c['시행사'],c['주택구분'],c['청약홈링크']]),SRC.sup);
