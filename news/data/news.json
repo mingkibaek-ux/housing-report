@@ -1,8 +1,496 @@
 {
-"checked": "2026-12-28T09:41+09:00",
-"feeds": 35,
-"ok": 34,
+"checked": "2026-12-28T09:58+09:00",
+"feeds": 50,
+"ok": 50,
+"stats": {
+"anyang": {
+"a": "안양시",
+"m": "202610",
+"v": 61,
+"p": 61,
+"y": 61,
+"sub": "",
+"c": [
+{
+"d": "2026-04-30",
+"n": "안양 에버포레 자연앤 e편한세상(A2BL)",
+"b": "관양동",
+"h": 344,
+"r": 57.1,
+"lo": 0,
+"k": 4,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000126&pblancNo=2026000126"
+},
+{
+"d": "2026-04-30",
+"n": "안양 에버포레 자연앤 e편한세상(A1BL)",
+"b": "관양동",
+"h": 60,
+"r": 21.98,
+"lo": 0,
+"k": 4,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000125&pblancNo=2026000125"
+},
+{
+"d": "2026-03-27",
+"n": "힐스테이트 안양펠루스",
+"b": "안양동",
+"h": 55,
+"r": 4.94,
+"lo": 0,
+"k": 10,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000070&pblancNo=2026000070"
+},
+{
+"d": "2026-01-23",
+"n": "안양역 센트럴 아이파크 수자인",
+"b": "안양2동",
+"h": 407,
+"r": 10.29,
+"lo": 0,
+"k": 6,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000652&pblancNo=2025000652"
+}
+]
+},
+"hangdong": {
+"a": "제물포구",
+"m": "202610",
+"v": 33,
+"p": 33,
+"y": null,
+"sub": "",
+"c": []
+},
+"chungju": {
+"a": "충주시",
+"m": "202610",
+"v": 22,
+"p": 29,
+"y": 396,
+"sub": "",
+"c": []
+},
+"jeju": {
+"a": "제주시",
+"m": "202610",
+"v": 2237,
+"p": 2256,
+"y": 1717,
+"sub": "",
+"c": [
+{
+"d": "2026-10-27",
+"n": "삼도이동 2지구 토지임대부 공공분양주택",
+"b": "삼도이동",
+"h": 40,
+"r": 1.37,
+"lo": 1,
+"k": 2,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000435&pblancNo=2026000435"
+},
+{
+"d": "2026-10-27",
+"n": "삼도이동 1지구 토지임대부 공공분양주택",
+"b": "삼도이동",
+"h": 32,
+"r": 3.43,
+"lo": 0,
+"k": 2,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000434&pblancNo=2026000434"
+},
+{
+"d": "2026-10-02",
+"n": "제주시 이도이동 아이린8차 아파트",
+"b": "이도이동",
+"h": 45,
+"r": 0.2,
+"lo": 5,
+"k": 5,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000444&pblancNo=2026000444"
+},
+{
+"d": "2026-06-23",
+"n": "신제주 동문디이스트 시그니처원Ⅱ",
+"b": "연동",
+"h": 196,
+"r": 0.02,
+"lo": 9,
+"k": 9,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000289&pblancNo=2026000289"
+},
+{
+"d": "2026-06-23",
+"n": "신제주 동문디이스트 시그니처원Ⅰ",
+"b": "연동",
+"h": 182,
+"r": 0.07,
+"lo": 9,
+"k": 10,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000288&pblancNo=2026000288"
+},
+{
+"d": "2026-04-20",
+"n": "PH159",
+"b": "조천읍",
+"h": 49,
+"r": 0.12,
+"lo": 9,
+"k": 9,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000130&pblancNo=2026000130"
+}
+]
+},
+"jayang": {
+"a": "광진구",
+"m": "202610",
+"v": 29,
+"p": 51,
+"y": 54,
+"sub": "",
+"c": []
+},
+"guwol": {
+"a": "남동구",
+"m": "202610",
+"v": 221,
+"p": 2,
+"y": 11,
+"sub": "",
+"c": [
+{
+"d": "2026-05-06",
+"n": "힐스테이트 구월아트파크",
+"b": "구월동",
+"h": 496,
+"r": 0.6,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000147&pblancNo=2026000147"
+},
+{
+"d": "2026-01-30",
+"n": "포레나더샵 인천시청역",
+"b": "간석1동",
+"h": 735,
+"r": 2.88,
+"lo": 0,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000572&pblancNo=2025000572"
+}
+]
+},
+"pyeongtaek": {
+"a": "평택시",
+"m": "202610",
+"v": 3125,
+"p": 3358,
+"y": 4067,
+"sub": "",
+"c": [
+{
+"d": "2026-12-17",
+"n": "힐스테이트 고덕엘리스트 A35BL",
+"b": "고덕동",
+"h": 753,
+"r": 0.2,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000646&pblancNo=2026000646"
+},
+{
+"d": "2026-12-17",
+"n": "힐스테이트 고덕엘리스트 A34BL",
+"b": "고덕동",
+"h": 679,
+"r": 0.1,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000645&pblancNo=2026000645"
+},
+{
+"d": "2026-12-17",
+"n": "힐스테이트 고덕엘리스트 A31BL",
+"b": "고덕동",
+"h": 690,
+"r": 0.05,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000640&pblancNo=2026000640"
+},
+{
+"d": "2026-10-30",
+"n": "평택 고덕 우미 린 더 프리미어",
+"b": "고덕동",
+"h": 623,
+"r": 0.33,
+"lo": 9,
+"k": 10,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000515&pblancNo=2026000515"
+},
+{
+"d": "2026-10-29",
+"n": "한화포레나 지제역",
+"b": "세교동",
+"h": 1098,
+"r": 0.28,
+"lo": 5,
+"k": 5,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000499&pblancNo=2026000499"
+},
+{
+"d": "2026-09-11",
+"n": "힐스테이트 고덕엘리스트 A65BL 공공분양주택",
+"b": "고덕동",
+"h": 837,
+"r": 0.09,
+"lo": 2,
+"k": 2,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000438&pblancNo=2026000438"
+},
+{
+"d": "2026-09-11",
+"n": "힐스테이트 고덕엘리스트 A12BL 공공분양주택",
+"b": "고덕동",
+"h": 942,
+"r": 0.13,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000437&pblancNo=2026000437"
+},
+{
+"d": "2026-07-09",
+"n": "평택역 더센트럴45",
+"b": "평택동",
+"h": 99,
+"r": 0.21,
+"lo": 8,
+"k": 10,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000336&pblancNo=2026000336"
+},
+{
+"d": "2026-06-11",
+"n": "고덕국제신도시 수자인하우스디",
+"b": "고덕동",
+"h": 403,
+"r": 0.2,
+"lo": 4,
+"k": 4,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000258&pblancNo=2026000258"
+},
+{
+"d": "2026-06-05",
+"n": "평택 고덕 우미 린 프레스티지(Abc-36BL)",
+"b": "고덕동",
+"h": 743,
+"r": 1.4,
+"lo": 4,
+"k": 8,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000237&pblancNo=2026000237"
+},
+{
+"d": "2026-04-29",
+"n": "고덕국제신도시 수자인풍경채 2단지",
+"b": "고덕동",
+"h": 456,
+"r": 0.36,
+"lo": 4,
+"k": 4,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000155&pblancNo=2026000155"
+},
+{
+"d": "2026-04-29",
+"n": "고덕국제신도시 수자인풍경채 1단지",
+"b": "고덕동",
+"h": 670,
+"r": 0.37,
+"lo": 4,
+"k": 4,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000154&pblancNo=2026000154"
+},
+{
+"d": "2026-04-29",
+"n": "더 플래티넘 파인애비뉴",
+"b": "팽성읍",
+"h": 321,
+"r": 0.03,
+"lo": 3,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000111&pblancNo=2026000111"
+},
+{
+"d": "2026-04-17",
+"n": "고덕신도시 아테라 A-63블록 공공분양주택",
+"b": "고덕동",
+"h": 630,
+"r": 0.25,
+"lo": 4,
+"k": 5,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000124&pblancNo=2026000124"
+},
+{
+"d": "2026-01-23",
+"n": "평택화양 서희스타힐스 센트럴파크(조합원 취소분)",
+"b": "현덕면",
+"h": 47,
+"r": 1.0,
+"lo": 1,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000657&pblancNo=2025000657"
+}
+]
+},
+"jungnim": {
+"a": "중구",
+"m": "202610",
+"v": 6,
+"p": 12,
+"y": 54,
+"sub": "",
+"c": [
+{
+"d": "2026-08-07",
+"n": "충정로역자이르네",
+"b": "중림동",
+"h": 186,
+"r": 44.52,
+"lo": 0,
+"k": 5,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000358&pblancNo=2026000358"
+}
+]
+},
+"radice": {
+"a": "달서구",
+"m": "202610",
+"v": 768,
+"p": 1021,
+"y": 2430,
+"sub": "",
+"c": [
+{
+"d": "2026-08-06",
+"n": "달서자이 제니크",
+"b": "본리동",
+"h": 360,
+"r": 0.27,
+"lo": 2,
+"k": 2,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000376&pblancNo=2026000376"
+}
+]
+},
+"beomeo": {
+"a": "수성구",
+"m": "202610",
+"v": 501,
+"p": 503,
+"y": 835,
+"sub": "",
+"c": [
+{
+"d": "2026-03-27",
+"n": "범어역 파크드림 디아르",
+"b": "수성동",
+"h": 47,
+"r": 101.48,
+"lo": 0,
+"k": 3,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000047&pblancNo=2026000047"
+}
+]
+},
+"dongtan": {
+"a": "화성시",
+"m": "202610",
+"v": 52,
+"p": 57,
+"y": 67,
+"sub": "동탄구",
+"c": [
+{
+"d": "2026-10-16",
+"n": "아크메르 동탄 99",
+"b": "반송동",
+"h": 996,
+"r": 0.79,
+"lo": 5,
+"k": 9,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000509&pblancNo=2026000509"
+},
+{
+"d": "2026-10-16",
+"n": "아크메르 동탄 95",
+"b": "반송동",
+"h": 812,
+"r": 1.3,
+"lo": 5,
+"k": 8,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000508&pblancNo=2026000508"
+},
+{
+"d": "2026-04-16",
+"n": "동탄 그웬 160 (동탄2 B11BL)",
+"b": "신동",
+"h": 160,
+"r": 3.42,
+"lo": 0,
+"k": 7,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000113&pblancNo=2026000113"
+}
+]
+},
+"yongsan": {
+"a": "용산구",
+"m": "202610",
+"v": 1,
+"p": 1,
+"y": 1,
+"sub": "",
+"c": [
+{
+"d": "2026-03-30",
+"n": "이촌 르엘",
+"b": "이촌동",
+"h": 88,
+"r": 134.97,
+"lo": 0,
+"k": 5,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000048&pblancNo=2026000048"
+}
+]
+},
+"sinchon": {
+"a": "마포구",
+"m": "202610",
+"v": 225,
+"p": 223,
+"y": 47,
+"sub": "",
+"c": [
+{
+"d": "2026-04-17",
+"n": "공덕역자이르네",
+"b": "도화동",
+"h": 177,
+"r": 79.99,
+"lo": 0,
+"k": 6,
+"u": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000114&pblancNo=2026000114"
+}
+]
+}
+},
 "items": [
+{
+"p": "guwol",
+"d": "2026-12-28",
+"c": "분양·청약",
+"t": "[르포] 선착순인 옆 단지보다 고분양가…'영종 자이르네' 청약 먹구름",
+"s": "스트레이트뉴스",
+"u": "https://www.straightnews.co.kr/news/articleView.html?idxno=318622",
+"r": "청약 부진·미달"
+},
 {
 "p": "hangdong",
 "d": "2026-12-27",
@@ -53,6 +541,15 @@
 "n": "박달스마트시티 '28 착공·'33 완료 일정, 경부선 지하화는 조건부 단계임"
 },
 {
+"p": "all",
+"d": "2026-12-24",
+"c": "시장·금융",
+"t": "LH, 수도권 민간택지 미분양 매입확약 공고 시행",
+"s": "오마이건설뉴스",
+"u": "http://www.ohmycon.co.kr/news/articleView.html?idxno=46026",
+"r": "미분양"
+},
+{
 "p": "hangdong",
 "d": "2026-12-23",
 "c": "개발·정비",
@@ -95,7 +592,28 @@
 "t": "'한화포레나 지제역' 선착순 분양...\"5개 노선, 평택 중심서 공급\"",
 "s": "초이스경제",
 "u": "http://www.choicenews.co.kr/news/articleView.html?idxno=174238",
-"n": "'27년 평택 입주물량 1만 1,211가구(+38.2%), 이 중 65.7%가 1~2월에 집중됨"
+"n": "'27년 평택 입주물량 1만 1,211가구(+38.2%), 이 중 65.7%가 1~2월에 집중됨",
+"r": "할인·잔여"
+},
+{
+"p": "pyeongtaek",
+"d": "2026-12-22",
+"c": "시장·금융",
+"t": "'힐스테이트의 눈물', 평택 고덕 5곳서 대거 미분양 위기",
+"s": "스트레이트뉴스",
+"u": "https://www.straightnews.co.kr/news/articleView.html?idxno=318343",
+"n": "고덕엘리스트 3개 블록 특별공급 1,572가구에 191건 접수, 약 88%가 미달됨",
+"r": "미분양"
+},
+{
+"p": "all",
+"d": "2026-12-19",
+"c": "분양·청약",
+"t": "경기선 미달 속출, 서울은 경쟁률 급락…청약시장 '찬바람'",
+"s": "네이트 뉴스",
+"u": "https://m.news.nate.com/view/20261219n03557",
+"n": "11월 전국 1순위 평균 5.21대 1(12개월 이동평균), 한 달 만에 다시 하락함",
+"r": "청약 부진·미달"
 },
 {
 "p": "sinchon",
@@ -113,6 +631,36 @@
 "t": "용산 한강로3가, 신통기획 탈락 딛고 동의율 81.25%…20년 재개발 표류 끝낼까",
 "s": "디벨로퍼뉴스",
 "u": "https://www.dpnews.co.kr/news/articleView.html?idxno=2967"
+},
+{
+"p": "jeju",
+"d": "2026-12-14",
+"c": "시장·금융",
+"t": "제주 미분양 아파트 588가구 공매…사업비 회수 장기화",
+"s": "경제일보(네이트)",
+"u": "https://m.news.nate.com/view/20261214n04555",
+"n": "준공 후 미분양 2,300가구(전체의 71.3%), 한경·애월 단지 일괄 공매가 잇달아 유찰됨",
+"r": "미분양"
+},
+{
+"p": "beomeo",
+"d": "2026-12-07",
+"c": "시장·금융",
+"t": "대구 미분양 절반 줄었지만, ‘다 짓고 빈집’ 85% 넘어 전국 최다",
+"s": "대구일보",
+"u": "https://www.idaegu.com/news/articleView.html?idxno=667562",
+"n": "10월 말 준공 후 미분양 3,055가구, 수성구는 501가구로 대형 평형에 집중됨",
+"r": "미분양"
+},
+{
+"p": "anyang",
+"d": "2026-12-07",
+"c": "시장·금융",
+"t": "신규 분양 멈춰도 공실 여전⋯지식산업센터 '출구 찾기' 난항",
+"s": "이투데이",
+"u": "https://www.etoday.co.kr/news/view/2655880",
+"n": "최근 4개 분기 연속 지식산업센터 신규 분양 없음, 용도전환 특별법안이 논의 중임",
+"r": "공실"
 },
 {
 "p": "pyeongtaek",
@@ -133,6 +681,25 @@
 "n": "궁전맨션 538→620가구 재건축, '27.3월경 시공사 선정 예정임"
 },
 {
+"p": "radice",
+"d": "2026-11-30",
+"c": "시장·금융",
+"t": "서울 집값 잡겠다고…대구 '다 짓고도 빈집' 3055가구",
+"s": "매일신문",
+"u": "https://www.imaeil.com/page/view/2026113015500135373",
+"n": "대구 미분양 3,569가구(전월비 -320), '27년 입주물량은 73.5% 감소 예정임"
+},
+{
+"p": "all",
+"d": "2026-11-30",
+"c": "시장·금융",
+"t": "10월 전국 미분양 2.2% 증가…악성 미분양 2.7만 가구",
+"s": "뉴스핌",
+"u": "https://member.newspim.com/news/view/20261129000155",
+"n": "전국 미분양 6만 7,412가구, 경기 준공 후 미분양은 2,753가구로 15.8% 증가함",
+"r": "미분양"
+},
+{
 "p": "anyang",
 "d": "2026-11-27",
 "c": "개발·정비",
@@ -151,6 +718,26 @@
 "n": "오라스 300억·한신산업 150억 투자협약, 같은 시내 경쟁 산단의 용지 소화 사례임"
 },
 {
+"p": "pyeongtaek",
+"d": "2026-11-24",
+"c": "시장·금융",
+"t": "전국 최다 미분양 평택...반도체 특수에도 효과 미비",
+"s": "중부일보",
+"u": "https://www.joongboo.com/news/articleView.html?idxno=363743505",
+"n": "한화포레나 지제역 0.28대 1로 740가구 미달, 우미 린 더 프리미어도 0.41대 1에 그침",
+"r": "미분양"
+},
+{
+"p": "all",
+"d": "2026-11-24",
+"c": "분양·청약",
+"t": "청약시장 반등했지만…10곳 중 7곳은 1순위 미달",
+"s": "아시아타임즈",
+"u": "https://www.asiatime.co.kr/article/20261124500036",
+"n": "10월 1,000가구 이상 5개 단지 중 4곳이 1순위 1대 1을 밑돎",
+"r": "청약 부진·미달"
+},
+{
 "p": "jeju",
 "d": "2026-11-23",
 "c": "시장·금융",
@@ -158,6 +745,16 @@
 "s": "시사위크",
 "u": "https://www.sisaweek.com/news/articleView.html?idxno=239131",
 "n": "'27년 1분기 약 9,000억원 리파이낸싱 준비 중, 금리는 10%대에서 5%대로 하락 전망임"
+},
+{
+"p": "dongtan",
+"d": "2026-11-23",
+"c": "분양·청약",
+"t": "계약 문턱 낮춘 '아크메르 동탄' 선착순 분양 돌입",
+"s": "머니S",
+"u": "https://www.sidae.com/article/2026112313314429057",
+"n": "1차 계약금을 전 타입 1,000만원으로 낮추고 잔여분을 선착순 계약으로 전환함",
+"r": "할인·잔여"
 },
 {
 "p": "jeju",
@@ -176,6 +773,16 @@
 "s": "신아일보",
 "u": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5082079",
 "n": "항동7가 신규 물류센터 허가 관련 교통영향평가 범위(1㎞)가 좁다는 지적이 나옴"
+},
+{
+"p": "pyeongtaek",
+"d": "2026-11-11",
+"c": "분양·청약",
+"t": "100대 1 vs 미달…청약 큰장 열리자 옥석 가리기",
+"s": "한국경제",
+"u": "https://www.hankyung.com/article/2026111108851",
+"n": "한화포레나 지제역 1순위 1,022가구에 282건만 접수됨",
+"r": "청약 부진·미달"
 },
 {
 "p": "hangdong",
@@ -206,6 +813,36 @@
 },
 {
 "p": "dongtan",
+"d": "2026-10-28",
+"c": "분양·청약",
+"t": "아크메르 동탄, 국평에 몰리고 대형은 미달…1순위 최고경쟁률 16.88대 1",
+"s": "메트로신문",
+"u": "https://www.metroseoul.co.kr/article/20261028500194",
+"n": "1순위 1,559가구에 1,583건 접수, 17개 주택형 중 10개가 미달됨",
+"r": "청약 부진·미달"
+},
+{
+"p": "dongtan",
+"d": "2026-10-28",
+"c": "분양·청약",
+"t": "‘아크메르 동탄’ 1순위 평균 1.02대 1…주택형별 청약 온도차",
+"s": "포인트데일리",
+"u": "https://www.pointdaily.co.kr/news/articleView.html?idxno=323995",
+"n": "95블록 1.30대 1로 충족, 99블록은 875가구에 695건으로 0.79대 1에 그쳐 미달됨",
+"r": "청약 부진·미달"
+},
+{
+"p": "dongtan",
+"d": "2026-10-27",
+"c": "분양·청약",
+"t": "아크메르 동탄, 특공 미달…평균 경쟁률 0.37대 1",
+"s": "메트로신문",
+"u": "https://www.metroseoul.co.kr/article/20261027500116",
+"n": "특별공급 726가구에 269건 접수, 99블록은 0.24대 1로 더 낮음",
+"r": "청약 부진·미달"
+},
+{
+"p": "dongtan",
 "d": "2026-10-26",
 "c": "분양·청약",
 "t": "'아크메르 동탄', 26일 특별공급 시작…1808가구 청약 돌입",
@@ -229,7 +866,8 @@
 "t": "지방 미분양 해결사로 떠오른 'CR리츠'…근본적 해법 될지는 '미지수'",
 "s": "글로벌이코노믹",
 "u": "https://www.g-enews.com/article/Real-Estate/2026/10/20261020095541972aa6f4cdad_1",
-"n": "CR리츠 매입 사업장 11곳 중 임대 개시 9곳, 임대 완료는 2곳임"
+"n": "CR리츠 매입 사업장 11곳 중 임대 개시 9곳, 임대 완료는 2곳임",
+"r": "미분양"
 },
 {
 "p": "dongtan",
@@ -243,11 +881,12 @@
 {
 "p": "pyeongtaek",
 "d": "2026-10-14",
-"c": "분양·청약",
+"c": "시장·금융",
 "t": "'한화포레나 지제역' 대단지 출격…평택 미분양 한파 뚫을까",
 "s": "뉴스핌",
 "u": "https://newspim.com/news/view/20261013000976",
-"n": "'26년 평택 공공·민간 분양단지의 청약 미달이 이어진 상황임"
+"n": "'26년 평택 공공·민간 분양단지의 청약 미달이 이어진 상황임",
+"r": "미분양"
 },
 {
 "p": "pyeongtaek",
@@ -295,6 +934,16 @@
 "n": "나진상가 12·13구역 오피스동(연면적 3.3만㎡) 임차인 유치에 착수함"
 },
 {
+"p": "guwol",
+"d": "2026-09-17",
+"c": "분양·청약",
+"t": "같은 생활권인데 청약 희비…분양가·입지 좌우",
+"s": "인천일보",
+"u": "https://www.incheonilbo.com/news/articleView.html?idxno=1332373",
+"n": "구월아트파크 496가구 중 278가구 미달, 높은 분양가가 원인으로 지목됨",
+"r": "청약 부진·미달"
+},
+{
 "p": "jayang",
 "d": "2026-09-11",
 "c": "개발·정비",
@@ -302,6 +951,16 @@
 "s": "아시아경제",
 "u": "https://view.asiae.co.kr/article/2026091116510526944",
 "n": "최고 49층·19개 동 계획, '27년부터 시공사 선정 절차에 들어갈 예정임"
+},
+{
+"p": "anyang",
+"d": "2026-09-10",
+"c": "시장·금융",
+"t": "지식산업센터 44% 공실…문턱 낮추고 주택 전환",
+"s": "뉴스핌",
+"u": "https://www.newspim.com/news/view/20260910000046",
+"n": "'23~'25년 준공 153곳 평균 공실률 43.5%, 미분양률 26.9%임",
+"r": "공실"
 },
 {
 "p": "hangdong",
@@ -358,6 +1017,26 @@
 "n": "전세 계약률 95% 상회(분양 관계자), CR리츠 과세특례는 '26년 말 일몰 예정임"
 },
 {
+"p": "chungju",
+"d": "2026-06-19",
+"c": "분양·청약",
+"t": "충청권 청약시장도 냉기…청주 분양단지 1순위 미달",
+"s": "중부매일",
+"u": "https://www.jbnews.com/news/articleView.html?idxno=1506225",
+"n": "충북 5월 1순위 평균 2.67대 1로 하락, 청주 상당구 단지는 0.22대 1에 그침",
+"r": "청약 부진·미달"
+},
+{
+"p": "guwol",
+"d": "2026-06-14",
+"c": "분양·청약",
+"t": "인천 송도 ‘웃고’ 구월·검암 ‘울고’…신도시·원도심 청약 성적표 희비",
+"s": "경기일보(다음)",
+"u": "https://v.daum.net/v/20260614050110501",
+"n": "구월아트파크 평균 0.76대 1로 전 타입 미달됨",
+"r": "청약 부진·미달"
+},
+{
 "p": "pyeongtaek",
 "d": "2026-06-11",
 "c": "개발·정비",
@@ -365,6 +1044,16 @@
 "s": "네이트 뉴스",
 "u": "https://m.news.nate.com/view/20260611n30495",
 "n": "산업시설용지 공급 일정과 입주 가능 업종을 안내함"
+},
+{
+"p": "guwol",
+"d": "2026-05-19",
+"c": "분양·청약",
+"t": "‘힐스테이트 구월아트파크’ 특별공급 미달…고분양가·적은 가구 수 영향",
+"s": "경기일보",
+"u": "https://www.kyeonggi.com/article/20260519580115",
+"n": "특별공급 217가구 중 45가구만 신청(20.7%), 전용 84㎡ 분양가 7.5~9.1억원 수준임",
+"r": "청약 부진·미달"
 },
 {
 "p": "guwol",
@@ -418,7 +1107,8 @@
 "t": "CR리츠, 대구 미분양 해소 대폭 기여…'일등공신' vs '일시적 착시'",
 "s": "네이트 뉴스",
 "u": "https://news.nate.com/view/20260202n32529",
-"n": "대구 미분양 5,962가구로 6개월 연속 감소, 매각 시 재출회 우려가 함께 제기됨"
+"n": "대구 미분양 5,962가구로 6개월 연속 감소, 매각 시 재출회 우려가 함께 제기됨",
+"r": "미분양"
 }
 ]
 }
