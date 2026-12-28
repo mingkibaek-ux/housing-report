@@ -6,6 +6,7 @@
 <title>분양성 분석</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>(()=>{const q=new URLSearchParams(location.search).get('v');const m=q?q==='m':matchMedia('(max-width:760px)').matches;if(m)document.documentElement.classList.add('m');window.MOB=m})()</script>
 <style>
 /* VOICE: 증권사 검토보고서 부록 — ■ 개조식 문장, 그래프, 표, 출처. 장식 없음.
    IDEA: 화면이 곧 내려받는 워드 보고서. 같은 보고서 모델로 화면과 워드를 함께 만든다.
@@ -34,6 +35,40 @@ select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;bord
 select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-offset:1px}
 .dl button{background:var(--tl);color:#fff;border-color:var(--tl);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:6px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18)}.dl button b{font-size:15px;letter-spacing:.02em}.dl button b::before{content:'↓ '}.dl button small{font-size:11.5px;opacity:.9}.dl button:hover{filter:brightness(1.08)}.dl button:disabled{opacity:.55;cursor:wait}
 #msg{font-size:13px;color:var(--mute);flex-basis:100%;min-height:1em}
+.vsw{font-size:12.5px;color:var(--mute);text-decoration:underline;margin-left:auto}
+/* ===== 모바일 화면(.m) ===== */
+.m body{font-size:15px;line-height:1.55}
+.m .top{position:sticky;top:0;padding:8px 12px}
+.m .top .wrap{gap:6px}
+.m .sel{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;width:100%}
+.m .brand{grid-column:1/-1;font-size:15px;margin:0}
+.m .sdl{display:none}
+.m select{font-size:15px;min-height:40px;padding:0 6px;width:100%}
+.m .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.m .dl button{min-height:38px;padding:4px 6px;box-shadow:none}.m .dl button b{font-size:13px}.m .dl button small{display:none}
+.m .dl button::after{font-size:11.5px;opacity:.9}.m #bDoc::after{content:"Word 보고서"}.m #bXls::after{content:"Excel 보고서"}.m #bAll::after{content:"원자료"}
+.m .vsw{position:absolute;right:12px;top:10px}
+.m .band{padding:14px 12px}
+.m .sum li{font-size:14px;margin-bottom:8px;padding:8px 10px;background:var(--sub);border-radius:8px}
+.m .sum{border-top:0;padding:4px 0 0}
+.m h2{font-size:18px;margin:26px 0 8px;padding-top:8px;border-top:2px solid var(--ink)}
+.m h3{font-size:15px;margin:18px 0 6px}
+.m p.b{font-size:14.5px}
+.m .figs.n2{grid-template-columns:minmax(0,1fr)}
+.m .fig{height:230px}
+.m .note,.m .src{font-size:12px}
+.m .scroll table{font-size:11.5px}
+.m .scroll td,.m .scroll th{padding:3px 4px}
+.m .scroll td:first-child,.m .scroll th:first-child{position:sticky;left:0;z-index:1}
+.m .scroll th:first-child{background:var(--tl)}.m .scroll td:first-child{background:var(--sub)}
+.cards{display:grid;gap:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg)}
+.card.y{border:2px solid #E0A400;background:light-dark(#fff8e1,#2b2510)}
+.card .ct{font-weight:700;font-size:15px;line-height:1.35}
+.card .cm{font-size:12.5px;color:var(--mute);margin-top:2px}
+.card .kv{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line)}
+.card .kv span b{font-weight:500;color:var(--mute);margin-right:4px}
+.card .kv+.kv{border-top:0;padding-top:0;margin-top:2px}
 </style>
 <header class="top"><div class="wrap">
   <div class="sel">
@@ -47,6 +82,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
     <button id="bXls" type="button"><b>Download</b><small>분양성분석_[지역].xlsx</small></button>
     <button id="bAll" type="button"><b>Download</b><small>데이터전체_[지역].xlsx</small></button>
   </div>
+  <a class="vsw" id="vsw" href="#"></a>
   <div id="msg" role="status">데이터를 불러오는 중…</div>
 </div></header>
 
@@ -71,7 +107,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 .doc p.b{margin:0 0 6px}
 .figs{display:grid;gap:18px;margin:14px 0 4px}.figs.n2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.figs.n2{grid-template-columns:minmax(0,1fr)}}.ft{text-align:center;font-weight:700;font-size:14px;margin-bottom:2px}
 .fig{position:relative;height:300px;margin:4px 0 0;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}.legend i.ln{height:3px;width:18px;vertical-align:3px;background:var(--red)}.legend i.ln.g{background:var(--gray)}td .neg{color:var(--neg);font-weight:700}
+.legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}.legend i.ln{height:3px;width:18px;vertical-align:3px;background:var(--red)}.legend i.ln.g{background:var(--gray)}td .neg,.card .neg{color:var(--neg);font-weight:700}
 .note,.src{font-size:13px;color:var(--mute);margin:4px 0 0}.src{margin-bottom:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}table.cmp{font-size:13px}table.cmp td,table.cmp th{padding:2px 5px}
 th,td{padding:2px 8px;line-height:1.35;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
@@ -207,8 +243,8 @@ function report(){
     lines:[tD.length?`■ 대상지 ${bjTxt} 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 ${bjTxt}에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
-    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd} Top10 단지`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
-            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 단지`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
+    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd} Top10 단지`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],mc:{t:1,m:[0,2,3,4],k:{5:'전용',6:'',7:'평당',8:''},u:{2:' 입주',4:'세대',5:'㎡',7:'만원'}},rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
+            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 단지`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],mc:{t:1,m:[0,2,3,4,5],k:{6:'전용',7:'',8:'평당',9:''},u:{3:' 입주',5:'세대',6:'㎡',8:'만원'}},rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
              notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
@@ -227,7 +263,7 @@ function report(){
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true,hl:supC.map(r=>r.tsup),hlName:`대상지(${s.bjd})`},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
        tables:[
-        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],wrap:[2,3],
+        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],mc:{t:2,m:[0,1,3,4],k:{5:'',6:'공급',7:'전용',8:'경쟁률'},u:{4:'세대',6:'만원',7:'만원'}},wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
          notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],
          src:SRC.sup+', '+SRC.sp},
@@ -270,10 +306,16 @@ function render(){
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
   const T=t=>t.rows.length?`<div class="scroll"><table class="${t.cls||''}"><thead>${t.hg?`<tr>${t.hg.map(h=>h.c?`<th colspan="${h.c}">${esc(h.t)}</th>`:`<th rowspan="2">${esc(h.t)}</th>`).join('')}</tr><tr>${hgSub(t).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:`<tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`}</thead><tbody>${gridOf(t).map(g=>{const r=g.r;
     const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${g.full.map((v,i)=>{if(g.vm[i]==='C')return '';const rs=g.rs[i]?` rowspan="${g.rs[i]}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${t.cc?.includes(i)?'cc':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<(t.gbN??t.merge)?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
+  const CARD=t=>{const mc=t.mc,out=[];let cur=null;
+    gridOf(t).forEach(g=>{const r=g.r,f=g.full,kv=t.head.map((h,i)=>i===mc.t||mc.m.includes(i)||g.vm[i]==='C'||f[i]==null||f[i]===''?'':`<span>${(mc.k?.[i]??h)?`<b>${esc(mc.k?.[i]??h)}</b>`:''}${cellH(f[i])}${mc.u?.[i]||''}</span>`).join('');
+      if(!r.cont||!cur){cur={y:r.y||r.hi&&!t.plain,t:cellH(f[mc.t]),m:mc.m.map(i=>f[i]==null||f[i]===''||f[i]==='-'?'':cellH(f[i])+(mc.u?.[i]||'')).filter(Boolean).join(' · '),kv:[]};out.push(cur)}
+      if(kv)cur.kv.push(kv)});
+    return `<div class="cards">${out.map(c=>`<div class="card${c.y?' y':''}"><div class="ct">${c.t}</div>${c.m?`<div class="cm">${c.m}</div>`:''}${c.kv.map(k=>`<div class="kv">${k}</div>`).join('')}</div>`).join('')}</div>`};
+  const TB=t=>MOB&&t.mc&&t.rows.length?CARD(t):T(t);
   const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.hl?`<span><i style="background:#E0A400"></i>${esc(c.hlName)}</span>`:''}${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
   $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
     ${sec.charts.length?`<div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}`:''}
-    ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${T(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
+    ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${TB(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
   R.secs.forEach(sec=>sec.charts.forEach(c=>drawFig($('#fig'+c.id+' svg'),c)));
 }
 
@@ -299,7 +341,7 @@ function paint(svg){const c=figs.get(svg);if(!c)return;const W=svg.clientWidth,H
   const bl=[];
   c.bars.forEach((v,i)=>{const x=L+i*bw,h=Math.max(2,T+ih-yB(v??BA.min));const inside=h>34;bl[i]=inside?T+ih-8:T+ih-h-6;
     const hv=c.hl?.[i]||0,hh=hv?Math.max(2,T+ih-yB(hv)):0,tin=c.hl&&(h-hh)>26;if(c.hl)bl[i]=tin?T+ih-h+17:T+ih-h-6;
-    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/>${hh?`<rect x="${x+bw*.14}" y="${T+ih-hh}" width="${bw*.72}" height="${hh}" fill="#E0A400"/>${hh>13?`<text x="${x+bw/2}" y="${T+ih-3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${css('--ink')}">${k(hv)}</text>`:''}`:''}<text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${c.hl?(tin?'#fff':css('--ink')):inside?'#fff':css('--ink')}">${c.hl&&v?'총 ':''}${k(v??0)}</text>
+    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/>${hh?`<rect x="${x+bw*.14}" y="${T+ih-hh}" width="${bw*.72}" height="${hh}" fill="#E0A400"/>${hh>13?`<text x="${x+bw/2}" y="${T+ih-3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${css('--ink')}">${k(hv)}</text>`:''}`:''}<text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<60?9.5:bw<90?10.5:12}" font-weight="700" fill="${c.hl?(tin?'#fff':css('--ink')):inside?'#fff':css('--ink')}">${c.hl&&v?'총 ':''}${k(v??0)}</text>
     <text x="${x+bw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${esc(c.labels[i])}</text>`});
   if(!c.line){svg.innerHTML=g;return}
   const pts=c.line.map((v,i)=>v==null?null:[L+i*bw+bw/2,yL(v)]);
@@ -424,6 +466,7 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
   Object.keys(z.files).forEach(k=>{if(z.files[k].dir)delete z.files[k]});   // 폴더 항목 제거(클라우드 공동편집 호환)
   await save(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}));
 
+{const a=$('#vsw');a.textContent=MOB?'PC 화면':'모바일 화면';a.href='?v='+(MOB?'pc':'m');}
 load().catch(e=>msg('데이터를 불러오지 못함: '+e.message));
 }
 </script>
