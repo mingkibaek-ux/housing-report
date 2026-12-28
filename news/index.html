@@ -37,7 +37,6 @@ nav .c b{color:var(--red)}
 section{margin-bottom:34px}
 .sh{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px}
 h2{font-size:19px;margin:0;line-height:1.4}h2 button{all:unset;cursor:pointer}h2 button:hover{color:var(--tl)}h2 button:focus-visible{outline:3px solid var(--tl)}
-.near{margin:8px 0 0;font-size:14px;color:var(--mute)}
 ul{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 12px;padding:11px 0;border-bottom:1px solid var(--line)}
 time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:2px}
@@ -49,7 +48,6 @@ li.k{background:var(--hi);margin:0 -10px;padding-left:10px;padding-right:10px}
 .n{margin:2px 0 0;font-size:15px}
 .m{margin:2px 0 0;font-size:13px;color:var(--mute)}.m b{color:var(--tl);font-weight:500}
 .more{border:1px solid var(--line);background:none;border-radius:6px;min-height:38px;padding:0 14px;margin-top:10px;cursor:pointer;font-size:14px}.more:hover{background:var(--sub)}
-.ext{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px}.ext a,.ext a:visited{color:var(--tl)}
 .empty{padding:16px 0;color:var(--mute);font-size:15px}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mute)}footer p{margin:0 0 4px}
 @media(max-width:800px){.main{grid-template-columns:minmax(0,1fr);padding-top:16px}nav{display:none}#mob{display:block;flex:1 1 150px}.bar input{margin:0;max-width:none}.tabs{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.tabs button{white-space:nowrap;padding:0 10px;flex:none}li{grid-template-columns:minmax(0,1fr)}time b{display:inline;margin-left:6px}h1{font-size:23px}}
@@ -68,7 +66,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color
 <footer><div class="wrap">
   <p>※ 출처: 각 언론사 공개 RSS 및 원문 기사. 제목을 누르면 원문으로 이동합니다.</p>
   <p>※ 매일 아침 6시경 갱신, 신규는 기사 발행일 기준 최근 7일 이내입니다.</p>
-  <p>※ 직결은 지번, 건물명, 구역명으로 해당 사업장이 확인된 기사입니다. 이름이 비슷한 다른 사업과 인근 지역·시장 기사에는 표시하지 않습니다. 사업장별 기준은 왼쪽에서 사업장을 누르면 나옵니다.</p>
+  <p>※ 직결은 지번, 건물명, 구역명으로 해당 사업장이 확인된 기사입니다. 이름이 비슷한 다른 사업과 인근 지역·시장 기사에는 표시하지 않습니다.</p>
   <p>※ ■ 요약은 원문을 바탕으로 별도 작성한 것이며, 요약이 없는 기사도 있습니다. 활용 전 원문 확인이 필요합니다.</p>
 </div></footer>
 <script>
@@ -89,11 +87,7 @@ function go(p){st.p=p;history.replaceState(null,"",p?"#"+p:location.pathname);dr
 function sec(s,one){
   const A=I.filter(i=>i.p===s.id&&match(i)),K=A.filter(i=>i.k),R=A.filter(i=>!i.k),L=[...K,...R],top=st.k?K:[...K.slice(0,3),...R.slice(0,Math.max(PREV-K.length,2))],filtered=st.k||st.c!=="전체"||st.d||st.q;
   if(!one&&!L.length&&filtered)return null;
-  const q=encodeURIComponent(s.q);
   return el("section",{},el("div",{class:"sh"},el("h2",{},one?s.name:el("button",{type:"button",onclick:()=>go(s.id)},s.name)),el("span",{class:"mute"},s.loc)),
-    one?el("p",{class:"near"},"주요 이슈: "+s.near.join(", ")):null,
-    one&&s.basis?el("p",{class:"near"},el("span",{class:"kb"},"직결"),s.basis+" | 제외: "+s.not):null,
-    one?el("div",{class:"ext"},el("span",{class:"mute"},"실시간 검색"),...[["네이버 뉴스","https://search.naver.com/search.naver?where=news&sort=1&query="],["구글 뉴스","https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q="],["다음 뉴스","https://search.daum.net/search?w=news&sort=recency&q="]].map(([n,u])=>el("a",{href:u+q,target:"_blank",rel:"noopener noreferrer"},n))):null,
     L.length?el("ul",{},...(one?L:top).map(item)):el("p",{class:"empty"},one&&(s.skip||[]).includes(st.c)?s.skipmsg:filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
     !one&&L.length>top.length?el("button",{class:"more",type:"button",onclick:()=>go(s.id)},`${s.name} 기사 ${L.length}건 모두 보기`):null);
 }
