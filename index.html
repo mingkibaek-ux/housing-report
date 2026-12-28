@@ -130,6 +130,13 @@ const pct=(a,b)=>b?((a/b-1)*100):null;
 const sgn=v=>v==null?'-':(v>0?'+':'')+fmt(v,1)+'%';
 const ymL=ym=>ym.slice(4)==='12'&&ym!==LASTPOP?`'${ym.slice(2,4)}`:`'${ym.slice(2,4)}.${ym.slice(4)}`;
 let D={},LASTPOP='',S={},R=null;
+// ---------------- 공유 기록(Cloudflare Worker) ----------------
+const API='';   // 이용 기록 서버 주소(비어 있으면 기능 꺼짐). 예: https://bunyang-log.<계정>.workers.dev
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const VID=LS('hr_vid')||(()=>{const v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);LS('hr_vid',v);return v})();
+const OWNER=LS('hr_owner')==='1',SITE=/github\.io$/.test(location.hostname)?'github':(/claude/.test(location.hostname)?'claude':'etc');
+const ev=(type,o={})=>{if(!API)return;try{fetch(API+'/e',{method:'POST',headers:{'Content-Type':'text/plain'},keepalive:true,body:JSON.stringify({type,vid:VID,dev:window.MOB?'m':'pc',site:SITE,owner:OWNER,sido:$('#sSido').value,unit:$('#sUnit').value,dong:$('#sDong').value,...o})}).catch(()=>{})}catch(e){}};
+const lastP=API?Promise.race([fetch(API+'/last',{cache:'no-store'}).then(r=>r.json()),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null):Promise.resolve(null);
 const msg=t=>{$('#msg').textContent=t};
 
 // ---------------- 데이터 로드·선택 ----------------
@@ -142,8 +149,10 @@ async function load(){
   const ORDER=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
   fill($('#sSido'),ORDER.filter(x=>D.regions[x]).concat(Object.keys(D.regions).filter(x=>!ORDER.includes(x))));
   let init={sido:'대구',unit:'수성구',dong:'범어동'};   // 기본화면
+  const L=await lastP;if(L&&D.regions[L.sido]?.[L.unit]?.['법정동']?.[L.dong])init={sido:L.sido,unit:L.unit,dong:L.dong};   // 직전 이용자가 연 법정동
 
   $('#sSido').value=init.sido;onSido(init.unit,init.dong);
+  ev('visit');
   msg(`기준: 인구 ${ymL(LASTPOP)} · 미분양 '${D.meta['미분양최신'].slice(2,4)}.${D.meta['미분양최신'].slice(4)} · 청약 ${D.meta['공급최신']} · 매월 1회 갱신`);
   $('#foot').textContent=`자료: 행정안전부 주민등록 인구, 한국부동산원 청약홈, 국토교통부 미분양주택현황(KOSIS), ${D.meta['시평']}. 법정동↔행정동 연계는 국가데이터처 법정동 연계정보. 매월 1회 자동 갱신.`;
 }
@@ -157,6 +166,9 @@ function onUnit(d){const sd=$('#sSido').value,u=$('#sUnit').value;
 $('#sSido').addEventListener('change',()=>onSido());
 $('#sUnit').addEventListener('change',()=>onUnit());
 $('#sDong').addEventListener('change',render);
+let vT;const viewEv=()=>{clearTimeout(vT);vT=setTimeout(()=>ev('view'),1200)};
+['#sSido','#sUnit','#sDong'].forEach(i=>$(i).addEventListener('change',viewEv));
+[['#bDoc','docx'],['#bXls','xlsx'],['#bAll','data']].forEach(([i,k])=>$(i).addEventListener('click',()=>ev('dl',{extra:k})));
 
 function build(){
   const sido=$('#sSido').value,unit=$('#sUnit').value,bjd=$('#sDong').value;

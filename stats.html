@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>접속자 현황</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#1a1a1a,#eee);--mut:light-dark(#666,#aaa);--line:light-dark(#ddd,#333);--g:#008484;--y:#E0A400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid var(--g);padding-bottom:4px}
+.mut{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.card b{display:block;font-size:24px}.card span{font-size:12px;color:var(--mut)}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:var(--g);color:#fff;font-weight:600;padding:5px 6px;text-align:left}td{border-bottom:1px solid var(--line);padding:4px 6px}td.n,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:1px solid var(--line);padding-top:16px}
+.bars div{flex:1;background:var(--g);position:relative;min-height:1px}.bars div i{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;color:var(--mut)}
+.days{display:flex;gap:3px;font-size:9px;color:var(--mut)}.days span{flex:1;text-align:center;overflow:hidden}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;flex:1 1 220px;background:var(--bg);color:var(--ink)}
+button{font-size:15px;padding:8px 14px;border:0;border-radius:6px;background:var(--g);color:#fff;cursor:pointer}button.s{background:transparent;color:var(--g);border:1px solid var(--g)}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+</style></head><body><main>
+<h1>분양성 분석 · 접속자 현황</h1>
+<div class="mut">관리자 전용. 관리 키를 넣은 브라우저에서만 보이며, 이 브라우저의 접속은 기본적으로 집계에서 뺍니다.</div>
+<form id="f"><input id="key" type="password" placeholder="관리 키(ADMIN_KEY)" autocomplete="off"><button>보기</button><button type="button" class="s" id="out">키 지우기</button></form>
+<label style="margin-top:8px"><input type="checkbox" id="own" style="flex:none"> 내 접속 포함</label>
+<div id="msg" class="mut" style="margin-top:8px"></div>
+<div id="v"></div>
+</main>
+<script>
+{
+const API='';   // index.html 과 같은 주소
+const $=i=>document.getElementById(i),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>(+v||0).toLocaleString('ko-KR');
+const tm=t=>{const d=new Date(t);return `${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const T={visit:'방문',view:'지역 선택',dl:'다운로드'},K={docx:'워드',xlsx:'엑셀',data:'데이터전체'},SITE={github:'GitHub',claude:'claude.ai',etc:'기타'};
+async function show(){
+  const key=LS('hr_admin');if(!key){$('v').innerHTML='';return}
+  if(!API){$('msg').textContent='기록 서버 주소(API)가 아직 설정되지 않았습니다.';return}
+  $('msg').textContent='불러오는 중…';
+  try{
+    const r=await fetch(API+'/stats'+($('own').checked?'?owner=1':''),{headers:{Authorization:'Bearer '+key},cache:'no-store'});
+    if(r.status===401){$('msg').textContent='관리 키가 맞지 않습니다.';return}
+    const d=await r.json();LS('hr_owner','1');
+    const days=[];for(let i=29;i>=0;i--){const x=new Date(Date.now()+9*36e5-i*864e5).toISOString().slice(0,10);days.push(x)}
+    const by=Object.fromEntries((d.daily||[]).map(x=>[x.day,x])),mx=Math.max(1,...days.map(x=>by[x]?.users||0));
+    $('msg').textContent=`집계 시작 ${d.total?.since||'-'} · 누적 방문 ${n(d.total?.visits)}회 · 누적 방문자 ${n(d.total?.users)}명`;
+    $('v').innerHTML=`<div class="cards">
+      <div class="card"><span>오늘 방문자</span><b>${n(d.today?.users)}</b><span>방문 ${n(d.today?.visits)}회</span></div>
+      <div class="card"><span>최근 7일 방문자</span><b>${n(d.week?.users)}</b><span>방문 ${n(d.week?.visits)}회</span></div>
+      <div class="card"><span>최근 30일 방문자</span><b>${n(d.month?.users)}</b><span>방문 ${n(d.month?.visits)}회</span></div>
+      <div class="card"><span>최근 30일 다운로드</span><b>${n(d.month?.dls)}</b><span>지역 선택 ${n(d.month?.views)}회</span></div></div>
+    <h2>일별 방문자(최근 30일)</h2>
+    <div class="bars">${days.map(x=>{const u=by[x]?.users||0;return `<div style="height:${u/mx*100}%" title="${x} 방문자 ${u}명 · 방문 ${by[x]?.visits||0}회">${u?`<i>${u}</i>`:''}</div>`}).join('')}</div>
+    <div class="days">${days.map((x,i)=>`<span>${i%5===4||i===29?+x.slice(8):''}</span>`).join('')}</div>
+    <h2>많이 본 지역(최근 30일)</h2>
+    <div class="scroll"><table><tr><th>지역</th><th class="r">조회</th><th class="r">사람 수</th></tr>${(d.regions||[]).map(x=>`<tr><td>${e(x.sido)} ${e(x.unit)} ${e(x.dong)}</td><td class="n">${n(x.n)}</td><td class="n">${n(x.users)}</td></tr>`).join('')||'<tr><td colspan="3">기록 없음</td></tr>'}</table></div>
+    <h2>다운로드·접속 환경(최근 30일)</h2>
+    <div class="scroll"><table><tr><th>구분</th><th class="r">건수</th></tr>${(d.downloads||[]).map(x=>`<tr><td>다운로드 · ${e(K[x.kind]||x.kind)}</td><td class="n">${n(x.n)}</td></tr>`).join('')}${(d.devices||[]).map(x=>`<tr><td>방문 · ${x.dev==='m'?'모바일':'PC'} · ${e(SITE[x.site]||x.site)}</td><td class="n">${n(x.n)}</td></tr>`).join('')}</table></div>
+    <h2>최근 기록</h2>
+    <div class="mut">다음 방문자 기본화면: ${d.last?`${e(d.last.sido)} ${e(d.last.unit)} ${e(d.last.dong)} (${tm(d.last.t)})`:'-'}</div>
+    <div class="scroll"><table><tr><th>시각</th><th>방문자</th><th>내용</th><th>지역</th></tr>${(d.recent||[]).map(x=>`<tr><td>${tm(x.t)}</td><td>${e(String(x.vid||'').slice(0,6))}</td><td>${T[x.type]||e(x.type)}${x.type==='dl'?' · '+e(K[x.extra]||x.extra):''}${x.type==='visit'?' · '+(x.dev==='m'?'모바일':'PC'):''}</td><td>${e(x.sido)} ${e(x.unit)} ${e(x.dong)}</td></tr>`).join('')}</table></div>`;
+  }catch(err){$('msg').textContent='불러오지 못했습니다: '+err}
+}
+$('f').addEventListener('submit',ev=>{ev.preventDefault();const k=$('key').value.trim();if(k){LS('hr_admin',k);$('key').value=''}show()});
+$('out').addEventListener('click',()=>{LS('hr_admin',null);$('v').innerHTML='';$('msg').textContent='키를 지웠습니다.'});
+$('own').addEventListener('change',show);
+show();
+}
+</script></body></html>
