@@ -77,7 +77,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}table.cmp{font-size:13p
 th,td{padding:2px 8px;line-height:1.35;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
 td+td,th+th{border-left:1px solid var(--ink)}
 th{background:var(--tl);color:#fff;font-weight:500;text-align:center;white-space:normal}
-td.l{text-align:left;background:var(--sub)}td.lp{text-align:left}td.w{white-space:normal}
+td.l{text-align:left;background:var(--sub)}td.cc{text-align:center}td.lp{text-align:left}td.w{white-space:normal}
 tr.hi td{background:var(--sub);font-weight:700}tr.y td,tr.y td.l,td.yc,td.l.yc{background:var(--yel);font-weight:700}tr.bo td{font-weight:700}td.gb{font-weight:700;vertical-align:middle}
 @media(max-width:600px){table{font-size:12.5px}th,td{padding:4px 5px}}
 </style>
@@ -198,7 +198,7 @@ function report(){
   const trRow=(r,hl,wd)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n+(hl?' *':''),...(wd?[r.b]:[]),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',fmt(r.ar,2),r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
   const top=a=>a.slice().sort((x,y)=>y.pp-x.pp).slice(0,10);
   const tD=top(TR.filter(r=>s.bjds.includes(r.bb))),tS=top(TR);
-  const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','전용㎡','층수','전용 평당가(만원)','거래일자'],trWs=[0.8,2.25,0.85,1.6,0.75,1.5,0.65,1.0,1.1];
+  const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','전용㎡','층수','전용 평당가(만원)','거래일자'],trWs=[0.8,2.85,0.85,1.6,0.75,0.85,0.65,1.0,1.1];
   const trNotes=[`주1) 최근 1년(${rtL(per)}) 매매 실거래 중 단지별 대표거래 1건: 아파트는 전용 84㎡(없으면 59㎡, 그 외 84㎡에 가장 가까운 면적), 오피스텔은 거래가 가장 많은 면적 기준`,
     '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
     '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
@@ -207,8 +207,8 @@ function report(){
     lines:[tD.length?`■ 대상지 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
-    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
-            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:i===3?w+0.1:w)],lc:3,wrap:[1,2],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
+    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
+            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
              notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
@@ -224,10 +224,10 @@ function report(){
        tables:[popTable('인구','1) 행정동별 인구',revN),popTable('세대수','2) 행정동별 세대수',revN)]},
       {h:`1. ${s.unit} 5개년 분양현황`,
        lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,...(s.guT?[gLine]:[]),dLine,uLine()],
-       charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
+       charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true,hl:supC.map(r=>r.tsup),hlName:`대상지(${s.bjd})`},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
        tables:[
-        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,wrap:[2,3],
+        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
          notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],
          src:SRC.sup+', '+SRC.sp},
@@ -269,8 +269,8 @@ function render(){
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
   const T=t=>t.rows.length?`<div class="scroll"><table class="${t.cls||''}"><thead>${t.hg?`<tr>${t.hg.map(h=>h.c?`<th colspan="${h.c}">${esc(h.t)}</th>`:`<th rowspan="2">${esc(h.t)}</th>`).join('')}</tr><tr>${hgSub(t).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:`<tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`}</thead><tbody>${gridOf(t).map(g=>{const r=g.r;
-    const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${g.full.map((v,i)=>{if(g.vm[i]==='C')return '';const rs=g.rs[i]?` rowspan="${g.rs[i]}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<(t.gbN??t.merge)?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
-  const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
+    const yc=r.y&&(t.yTo||t.yFrom);return `<tr class="${r.y&&!yc?'y':yc?'bo':r.hi?'hi':''}">${g.full.map((v,i)=>{if(g.vm[i]==='C')return '';const rs=g.rs[i]?` rowspan="${g.rs[i]}"`:'';return `<td${rs} class="${i<t.lc?(t.plain?'lp':'l'):''} ${t.wrap?.includes(i)?'w':''} ${t.cc?.includes(i)?'cc':''} ${yc&&(t.yTo?i<t.yTo:i>=t.yFrom)?'yc':''}${t.gb&&i<(t.gbN??t.merge)?' gb':''}">${cellH(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:P(t.empty);
+  const F=c=>`<div class="fc">${c.title?`<div class="ft">${esc(c.title)}</div>`:''}<div class="legend"><span><i style="background:var(--tl)"></i>${esc(c.barName)}</span>${c.hl?`<span><i style="background:#FFD966"></i>${esc(c.hlName)}</span>`:''}${c.line?`<span><i class="ln${c.gray?' g':''}"></i>${esc(c.lineName)}</span>`:''}</div><div class="fig" id="fig${c.id}"><svg></svg></div></div>`;
   $('#doc').innerHTML=R.secs.map(sec=>`<h2>${esc(sec.h)}</h2>${sec.lines.map(P).join('')}
     ${sec.charts.length?`<div class="figs n${sec.charts.length}">${sec.charts.map(F).join('')}</div>${sec.chartNotes.map(N).join('')}${SR(sec.chartSrc)}`:''}
     ${sec.tables.map(t=>`<h3>${esc(t.title)}</h3>${T(t)}${t.notes.map(N).join('')}${SR(t.src)}`).join('')}`).join('');
@@ -298,7 +298,8 @@ function paint(svg){const c=figs.get(svg);if(!c)return;const W=svg.clientWidth,H
   if(c.line)LA.ticks.forEach(v=>{g+=`<text x="${W-Rr+6}" y="${yL(v)+4}" font-size="11" fill="${css('--mute')}">${k(v)}</text>`});
   const bl=[];
   c.bars.forEach((v,i)=>{const x=L+i*bw,h=Math.max(2,T+ih-yB(v??BA.min));const inside=h>34;bl[i]=inside?T+ih-8:T+ih-h-6;
-    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/><text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${inside?'#fff':css('--ink')}">${k(v??0)}</text>
+    const hv=c.hl?.[i]||0,hh=hv?Math.max(2,T+ih-yB(hv)):0,tin=c.hl&&(h-hh)>26;if(c.hl)bl[i]=tin?T+ih-h+17:T+ih-h-6;
+    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/>${hh?`<rect x="${x+bw*.14}" y="${T+ih-hh}" width="${bw*.72}" height="${hh}" fill="#FFD966"/>${hh>13?`<text x="${x+bw/2}" y="${T+ih-3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${css('--ink')}">${k(hv)}</text>`:''}`:''}<text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${c.hl?(tin?'#fff':css('--ink')):inside?'#fff':css('--ink')}">${k(v??0)}</text>
     <text x="${x+bw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${esc(c.labels[i])}</text>`});
   if(!c.line){svg.innerHTML=g;return}
   const pts=c.line.map((v,i)=>v==null?null:[L+i*bw+bw/2,yL(v)]);
@@ -340,7 +341,7 @@ const num=v=>typeof v==='string'&&/^-?[\d,]+(\.\d+)?$/.test(v)?Number(v.replace(
 
 // 지역인구 및 공급.xlsx — 화면·워드와 같은 표 + 그래프 데이터
 $('#bXls').addEventListener('click',e=>run(e.currentTarget,async()=>{const X=await XL(),wb=new X.Workbook();
-  R.secs.forEach(sec=>{sec.charts.forEach(c=>sheet(wb,`그래프${c.id}_${c.title||sec.h.replace(/^\d\.\s*/,'')}`.replace(/[\\/?*\[\]:]/g,''),['구분',c.barName,...(c.line?[c.lineName]:[])],c.labels.map((l,i)=>[l,c.bars[i],...(c.line?[c.line[i]]:[])]),sec.chartSrc));
+  R.secs.forEach(sec=>{sec.charts.forEach(c=>sheet(wb,`그래프${c.id}_${c.title||sec.h.replace(/^\d\.\s*/,'')}`.replace(/[\\/?*\[\]:]/g,''),['구분',c.barName,...(c.line?[c.lineName]:[]),...(c.hl?[c.hlName]:[])],c.labels.map((l,i)=>[l,c.bars[i],...(c.line?[c.line[i]]:[]),...(c.hl?[c.hl[i]]:[])]),sec.chartSrc));
     sec.tables.forEach(t=>sheetT(wb,t))});
   await save(fname('xlsx'),new Blob([await wb.xlsx.writeBuffer()]))}));
 
@@ -370,14 +371,14 @@ function chartXml(c){const {BA,LA}=axes(c),n=c.labels.length,col=(L)=>`Sheet1!$$
   const valAx=(id,cross,pos,A,grid,crosses)=>`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/><c:max val="${A.max}"/><c:min val="${A.min}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid?'<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>':''}<c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txPr(800,'808080')}<c:crossAx val="${cross}"/><c:crosses val="${crosses}"/><c:crossBetween val="between"/><c:majorUnit val="${A.step}"/></c:valAx>`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${c.title?`<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>${rpr(1000,"000000",true)}</a:pPr><a:r><a:rPr lang="ko-KR" sz="1000" b="1"><a:latin typeface="${F}"/><a:ea typeface="${F}"/></a:rPr><a:t>${xe(c.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`:'<c:autoTitleDeleted val="1"/>'}<c:plotArea><c:layout/>
-<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser><c:gapWidth val="${c.small?30:90}"/><c:axId val="5101"/><c:axId val="5102"/></c:barChart>
+<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${c.hl?dl('outEnd','000000',true):dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser>${c.hl?`<c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Sheet1!$${c.line?'D':'C'}$1</c:f>${strCache([c.hlName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="FFD966"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','000000',true)}${cat}<c:val><c:numRef><c:f>${col(c.line?'D':'C')}</c:f>${numCache(c.hl.map(v=>v||null))}</c:numRef></c:val></c:ser>`:''}<c:gapWidth val="${c.small?30:90}"/>${c.hl?'<c:overlap val="100"/>':''}<c:axId val="5101"/><c:axId val="5102"/></c:barChart>
 ${c.line?`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f>${strCache([c.lineName])}</c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill></a:ln></c:spPr></c:marker>${dl('t',c.gray?'404040':'C8341F',true)}${cat}<c:val><c:numRef><c:f>${col('C')}</c:f>${numCache(c.line)}</c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="5103"/><c:axId val="5104"/></c:lineChart>`:''}
 <c:catAx><c:axId val="5101"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>${txPr(900,'404040')}<c:crossAx val="5102"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
 ${valAx(5102,5101,'l',BA,true,'autoZero')}
 ${c.line?`<c:catAx><c:axId val="5103"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="5104"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
 ${valAx(5104,5103,'r',LA,false,'max')}`:''}
 <c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:plotArea><c:legend><c:legendPos val="t"/><c:overlay val="0"/>${txPr(900,'404040')}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>${txPr(900)}<c:externalData r:id="rId1"><c:autoUpdate val="0"/></c:externalData></c:chartSpace>`}
-async function chartBook(X,c){const wb=new X.Workbook(),ws=wb.addWorksheet('Sheet1');ws.addRow(['구분',c.barName,...(c.line?[c.lineName]:[])]);c.labels.forEach((l,i)=>ws.addRow([l,c.bars[i]??null,...(c.line?[c.line[i]??null]:[])]));return new Uint8Array(await wb.xlsx.writeBuffer())}
+async function chartBook(X,c){const wb=new X.Workbook(),ws=wb.addWorksheet('Sheet1');ws.addRow(['구분',c.barName,...(c.line?[c.lineName]:[]),...(c.hl?[c.hlName]:[])]);c.labels.forEach((l,i)=>ws.addRow([l,c.bars[i]??null,...(c.line?[c.line[i]??null]:[]),...(c.hl?[c.hl[i]||null]:[])]));return new Uint8Array(await wb.xlsx.writeBuffer())}
 const chartRun=(rid,id,cx,cy)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${900+id}" name="차트 ${id}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${rid}"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 const chartPara=runs=>`<w:p><w:pPr><w:keepNext/><w:spacing w:after="40"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
 
@@ -386,10 +387,10 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
   const TW=10206,BODY=20,TBL=18,NOTE=16;   // A4 세로 본문폭, 본문 10pt·표 9pt·주석 8pt
   const tr=(t,o={})=>new d.TextRun({text:String(t??''),font:F,size:o.size??BODY,bold:o.bold,color:o.color??'000000'});
   const P=(t,o={})=>new d.Paragraph({spacing:{before:o.before??0,after:o.after??80},keepNext:o.keepNext,children:[tr(t,o)]});
-  const tbl=t=>{const tot=t.ws.reduce((a,b)=>a+b,0),cw=t.ws.map(w=>Math.floor(w/tot*TW));
+  const tbl=t=>{const tot=t.ws.reduce((a,b)=>a+b,0),cw=t.ws.map(w=>Math.floor(w/tot*TW));cw[cw.length-1]+=TW-cw.reduce((a,b)=>a+b,0);
     const TS=t.fs||TBL,MG=t.fs?28:50;
     const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:10,bottom:10,left:MG,right:MG},verticalAlign:d.VerticalAlign.CENTER,
-      children:[new d.Paragraph({spacing:{before:0,after:0,line:240},alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TS,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TS,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
+      children:[new d.Paragraph({spacing:{before:0,after:0,line:240},alignment:o.head||t.cc?.includes(i)?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TS,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TS,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
     const M=t.merge||0;
     return new d.Table({width:{size:TW,type:d.WidthType.DXA},columnWidths:cw,layout:d.TableLayoutType.FIXED,borders:{top:B,bottom:B,insideHorizontal:B,insideVertical:B,left:N,right:N},
       rows:[...(t.hg?(()=>{let i=0;const r1=[],r2=[];t.hg.forEach(h=>{const n=h.c||1;
