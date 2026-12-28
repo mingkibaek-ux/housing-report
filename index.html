@@ -277,10 +277,14 @@ function report(){
   R0.secs.sort((a,b)=>parseInt(a.h)-parseInt(b.h));
   // 요약 3줄(1. 분양 2. 실거래 3. 인구)
   const shr=sup5?fmt(tsup5/sup5*100,1):'0';
-  const sm1=`1. 분양현황: '22.01~${lastSup} ${s.unit} ${s.cx.length}개 단지 ${fmt(sup5)}세대 분양, 대상지 ${s.bjd} ${fmt(tsup5)}세대(${shr}%)`+(uR[0]!=null?`, 미분양 ${ymT(s.unYm[0])} ${fmt(uR[0])}호(${ymT(s.unYm[1])} 대비 ${uc(uR[0],uR[1])})`:'');
-  const avg=a=>a.length?fmt(Math.round(a.reduce((t,r)=>t+r.pp,0)/a.length)):'-';
-  const sm2=!per?'2. 실거래가: 자료 없음':`2. 실거래가: 최근 1년(${rtL(per)}) `+(tD.length?`${s.bjd} 최고 전용 평당가 ${tD[0].n} ${fmt(tD[0].pp)}만원(Top${tD.length} 평균 ${avg(tD)}만원)`:`${s.bjd} 매매 거래 없음`)+(tS.length?`, ${s.unit} 최고 ${tS[0].n} ${fmt(tS[0].pp)}만원(Top10 평균 ${avg(tS)}만원)`:'');
-  const sm3=`3. 인구 및 세대: ${s.unit} 인구 ${ymT(yA)} ${fmt(t0['인구'])}명(${ymT(yZ)} 대비 ${chg(t0['인구'],tN['인구'])}), 관할 행정동(${hdL}) ${tv[yA]?fmt(tv[yA]['인구'])+'명':'-'}`+(tv[yA]&&tv[yZ]?`(${chg(tv[yA]['인구'],tv[yZ]['인구'])}), 세대수 ${fmt(tv[yA]['세대수'])}세대(${chg(tv[yA]['세대수'],tv[yZ]['세대수'])})`:'');
+  const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};   // 받침 → 은/는
+  const per5=`'22.01~${lastSup.slice(0,6)}`;
+  const sm1=`1. 분양현황: 최근 5년(${per5}) ${s.unit} ${s.cx.length}개 단지 ${fmt(sup5)}세대 분양되었으며 `+(tsup5?`대상지가 속한 ${jo(s.bjd,'은','는')} ${fmt(tsup5)}세대(${shr}%) 분양됨.`:`대상지가 속한 ${jo(s.bjd,'은','는')} 같은 기간 분양이 없음.`)
+    +(uR[0]!=null?` ${s.unit}의 미분양 세대는 ${ymT(s.unYm[0])}기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])} 대비 ${uc(uR[0],uR[1])}함.`:'');
+  const same=tD.length&&tS.length&&tD[0].n===tS[0].n&&tD[0].b===tS[0].b;
+  const sm2=!per?'2. 실거래가: 자료 없음':`2. 실거래가: 최근 1년(${rtL(per)}) `+(tD.length?`${s.bjd} 최고가 단지는 ${tD[0].n}(전용 평당가 ${fmt(tD[0].pp)}만원)이며, `:`${jo(s.bjd,'은','는')} 최근 1년 매매 거래가 없으며, `)
+    +(!tS.length?`${s.unit} 거래도 없음.`:same?`${s.unit} 최고가 단지 또한 ${tS[0].n}임.`:`${s.unit} 최고가 단지는 ${tS[0].n}임(전용 평당가 ${fmt(tS[0].pp)}만원).`);
+  const sm3=`3. 인구 및 세대: ${s.unit} 인구는 ${ymT(yA)}기준 ${fmt(t0['인구'])}명이며(${ymT(yZ)} 대비 ${chg(t0['인구'],tN['인구'])})`+(tv[yA]&&tv[yZ]?`, 관할 행정동은(${hdL}) ${fmt(tv[yA]['인구'])}명(${chg(tv[yA]['인구'],tv[yZ]['인구'])})함.`:'.');
   R0.summary=[sm1,sm2,sm3];
   return R0;
 }
