@@ -10,15 +10,16 @@ OUT = HERE / "data" / "news.json"
 KST = timezone(timedelta(hours=9))
 KEEP_DAYS, MAX_PER_SITE = 365, 200
 
+# 구분은 3개. 위에서부터 먼저 맞는 것을 쓴다.
 CATS = [
- ("분양·청약", r"(?<!미)분양|청약|견본주택|모델하우스|입주자모집|경쟁률|입주 ?(예정|물량|시작)|전세|할인분양"),
- ("개발·정비", r"재개발|재건축|정비사업|정비구역|정비계획|도시개발|착공|준공|복합개발|산업단지|산단|신도시|통합심의|시공사|조합|지구단위|스마트시티|국제업무지구|물류(센터|창고)|주상복합|지식산업센터|투자협약|수주|택지|그린벨트"),
- ("교통·인프라", r"GTX|KTX|지하철|철도|전철|트램|인동선|환승|역 신설|고속도로|지하화"),
- ("시장·금융", r"미분양|PF|리츠|매각|공매|경매|오피스|집값|아파트값|거래량|실거래|부동산|임대차|공실|규제지역|토지거래허가"),
+ ("시장·금융", r"공실|캠코|매입약정|매입임대|오피스(?!텔)|입주율|임대료|리츠|브릿지론|\bPF\b|PF ?(정상화|사업장|대출|시장)|리파이낸싱|공매(?!도)|유찰|매각|펀드|물류센터.*(거래|투자|시장|공급)"),
+ ("분양·청약", r"분양|청약|견본주택|모델하우스|입주자모집|경쟁률|입주 ?(예정|물량|시작)|줍줍|미달"),
+ ("개발·인허가", r"재개발|재건축|정비사업|정비구역|정비계획|모아타운|지역주택조합|지주택|도시개발|도시계획|착공|준공|복합개발|산업단지|산단|신도시|심의|시공사|시공권|조합|지구단위|스마트시티|국제업무지구|물류(센터|창고)|주상복합|지식산업센터|투자협약|수주|택지|그린벨트|개발제한|인허가|허가|사업승인|승인|고시|공람|용적률|토지거래허가|GTX|KTX|지하철|철도|전철|트램|인동선|환승|역 신설|고속도로|지하화|(?<!관광)(?<!산업)개발"),
+ ("시장·금융", r"집값|아파트값|거래량|실거래|부동산|임대차|규제지역"),
 ]
-NOISE = r"인사\]|부고|\[포토|화재|음주|살인|숨진|사망|교통사고|날씨|축제|공연|봉사|기탁|장학금|김장|동정|운세|로또"
+NOISE = r"인사\]|부고|\[포토|화재|음주|살인|숨진|사망|교통사고|날씨|축제|공연|봉사|기탁|장학금|김장|동정|운세|로또|관심 물건|오늘의 "
 
-# 유의 신호: 미분양·청약 미달은 제목뿐 아니라 요약문에 있어도 잡고, 지역도 시군구·시도까지 넓게 본다.
+# 놓치면 안 되는 신호: 미분양·청약 미달은 제목뿐 아니라 요약문에 있어도 잡고, 지역도 시군구·시도까지 넓게 본다.
 RISK = [
  ("청약 부진·미달", r"미달|\b0\.\d+ ?대 ?1|경쟁률.{0,8}(급락|추락|저조|하락|뚝)|청약.{0,12}(한파|부진|찬바람|냉기|먹구름|외면|실패|참패)"),
  ("미분양", r"미분양|불 ?꺼진"),
@@ -75,8 +76,6 @@ def fetch(line):
         return url, [], str(e)[:80]
 
 def category(title):
-    if "미분양" in title:
-        return "시장·금융"
     for name, rx in CATS:
         if re.search(rx, title, re.I):
             return name
@@ -85,8 +84,9 @@ def classify(a, site):
     """제목에 지명이 있거나, 요약 앞부분에 지명이 있으면서 제목이 부동산 주제일 때만 채택."""
     if re.search(NOISE, a["t"]) or (site.get("notopic") and re.search(site["notopic"], a["t"])):
         return None
-    r = risk(a["t"], a["x"])
-    if r and (re.search(site["risk"], a["t"]) or (site["id"] != "all" and risk(a["t"]) and re.search(site["risk"], a["x"][:300]))):
+    if site.get("market") and re.search(site["market"], a["t"]):
+        return category(a["t"]) or "시장·금융"
+    if risk(a["t"], a["x"]) and (re.search(site["wide"], a["t"]) or (risk(a["t"]) and re.search(site["wide"], a["x"][:300]))):
         return category(a["t"]) or "시장·금융"
     cat = category(a["t"])
     if not cat and site.get("topic") and re.search(site["topic"], a["t"]):
@@ -103,41 +103,6 @@ def classify(a, site):
 def toks(t):
     t = re.sub(r"[^0-9A-Za-z가-힣]", "", t)
     return {t[i:i + 2] for i in range(len(t) - 1)}
-
-def stats(sites):
-    """같은 저장소의 청약홈·미분양 데이터(월 1회 갱신)에서 시군구 지표를 뽑는다."""
-    src = HERE.parent / "data"
-    try:
-        U, C, T = (json.loads((src / f).read_text("utf-8")) for f in ("unsold.json", "complex.json", "types.json"))
-    except Exception as e:
-        print("지표 생략", e); return None
-    types = {}
-    for t in T:
-        types.setdefault(t["HOUSE_MANAGE_NO"], []).append(t["경쟁률"])
-    since = (datetime.now(KST) - timedelta(days=365)).strftime("%Y-%m-%d")
-    out = {}
-    for s in sites:
-        if not s.get("stat"):
-            continue
-        sd, unit, sub = s["stat"]
-        u = {r["기준월"]: r["미분양"] for r in U if r["시도"] == sd and r["단위"].startswith(unit)}
-        if not u:
-            continue
-        m = max(u); y, mm = int(m[:4]), int(m[4:])
-        prev, year = f"{y - (mm == 1)}{(mm - 2) % 12 + 1:02d}", f"{y - 1}{mm:02d}"
-        name = next(r["단위"] for r in U if r["시도"] == sd and r["단위"].startswith(unit) and r["기준월"] == m)
-        rows = []
-        for c in C:
-            if c["시도"] != sd or not (c["단위"] or "").startswith(unit) or c["모집공고일"] < since or c["1순위_평균경쟁률"] is None:
-                continue
-            if sub and not re.search(sub, f'{c["시군구"]} {c["법정동"]}'):
-                continue
-            tr = [x for x in types.get(c["HOUSE_MANAGE_NO"], []) if x is not None]
-            rows.append(dict(d=c["모집공고일"], n=c["단지명"], b=c["법정동"] or "", h=c["총공급세대"], r=c["1순위_평균경쟁률"],
-                             lo=sum(x < 1 for x in tr), k=len(tr), u=c["청약홈링크"]))
-        out[s["id"]] = dict(a=name, m=m, v=u[m], p=u.get(prev), y=u.get(year), sub="동탄구" if sub else "",
-                            c=sorted(rows, key=lambda r: r["d"], reverse=True))
-    return out
 
 def similar(a, b):
     x, y = toks(a["t"]), toks(b["t"])
@@ -160,25 +125,21 @@ def main():
     fails = [(u, e) for u, _, e in res if e]
     arts = sorted((a for _, l, _ in res for a in l if a["t"] and a["d"] and cutoff <= a["d"] <= today), key=lambda a: a["d"])
     added = 0
-    local = set()                                # 지역 기사로 잡힌 것은 전국·공통에 중복 게재하지 않는다
     for site in sites:
         mine = [i for i in items if i["p"] == site["id"]]
         seen = {key(u) for i in mine for u in [i["u"], *i.get("m", [])]}
         for a in arts:
-            if key(a["u"]) in seen or (site["id"] == "all" and key(a["u"]) in local):
+            if key(a["u"]) in seen:
                 continue
             cat = classify(a, site)
             if not cat:
                 continue
-            seen.add(key(a["u"])); local.add(key(a["u"]))
-            r = risk(a["t"], a["x"])
-            dup = next((i for i in mine if similar(i, a) and i.get("r") == r), None)
+            seen.add(key(a["u"]))
+            dup = next((i for i in mine if similar(i, a) and bool(risk(i["t"])) == bool(risk(a["t"]))), None)
             if dup:                              # 같은 보도의 다른 매체 기사는 묶음으로 처리
                 dup.setdefault("m", []).append(a["u"])
                 continue
             it = dict(p=site["id"], d=a["d"], c=cat, t=a["t"], s=a["s"], u=a["u"])
-            if r:
-                it["r"] = r
             mine.append(it); items.append(it); added += 1
     items.sort(key=lambda i: i["d"], reverse=True)
     n, kept = {}, []
@@ -189,7 +150,7 @@ def main():
     if len(fails) == len(feeds):
         sys.exit("모든 RSS 수집 실패 — 기존 데이터를 유지합니다.")
     OUT.write_text(json.dumps({"checked": now.strftime("%Y-%m-%dT%H:%M+09:00"), "feeds": len(feeds), "ok": len(feeds) - len(fails),
-                               "stats": stats(sites), "items": kept}, ensure_ascii=False, indent=0), "utf-8")
+                               "items": kept}, ensure_ascii=False, indent=0), "utf-8")
     print(f"기사 {len(arts)}건 확인, 신규 {added}건, 보관 {len(kept)}건, RSS {len(feeds)-len(fails)}/{len(feeds)}")
     for f in fails:
         print("실패", *f)

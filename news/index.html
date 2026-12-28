@@ -28,7 +28,7 @@ h1{font-size:26px;line-height:1.25;margin:0}
 .bar input,.bar select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
 .bar input{flex:1 1 170px;max-width:280px;margin-left:auto}
 #mob{display:none}
-.main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;padding-top:20px;padding-bottom:60px}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;padding-top:20px;padding-bottom:60px}
 nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
 nav button{display:flex;width:100%;justify-content:space-between;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer}
 nav button:hover{background:var(--sub)}nav button[aria-current=true]{background:var(--hi);font-weight:700;color:var(--tl)}
@@ -45,13 +45,6 @@ time b{display:block;color:var(--red);font-size:12px;line-height:1.3}
 .t{font-weight:500;text-decoration:none}.t:hover{text-decoration:underline;color:var(--tl)}.t:visited{color:var(--mute)}
 .n{margin:2px 0 0;font-size:15px}
 .m{margin:2px 0 0;font-size:13px;color:var(--mute)}.m b{color:var(--tl);font-weight:500}
-.rk{color:var(--red);font-weight:700}.tabs .w{color:var(--red);font-weight:700}.tabs button.w[aria-pressed=true]{background:var(--red);color:var(--bg)}
-.ind{margin:8px 0 0;font-size:14px}.ind b{font-weight:700}
-.top{border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0 0 6px 6px;padding:12px 16px 14px}.top li:last-child{border-bottom:0}.top .sh{border-bottom:0;padding:0}
-.scroll{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;width:100%;font-size:14px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
-th{background:#007a7a;color:#fff;font-weight:700;text-align:left;padding:7px 10px;white-space:nowrap}td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
-.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td button{all:unset;cursor:pointer;font-weight:500;white-space:nowrap}td button:hover{color:var(--tl);text-decoration:underline}td button:focus-visible{outline:3px solid var(--tl)}
-.src{margin:5px 0 0;font-size:13px;color:var(--mute)}
 .more{border:1px solid var(--line);background:none;border-radius:6px;min-height:38px;padding:0 14px;margin-top:10px;cursor:pointer;font-size:14px}.more:hover{background:var(--sub)}
 .ext{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px}.ext a{color:var(--tl)}
 .empty{padding:16px 0;color:var(--mute);font-size:15px}
@@ -70,76 +63,48 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color
 <div class="wrap main"><nav id="nav" aria-label="사업장"></nav><main id="list"></main></div>
 <footer><div class="wrap">
   <p>※ 출처: 각 언론사 공개 RSS 및 원문 기사. 제목을 누르면 원문으로 이동합니다.</p>
-  <p>※ 신규는 기사 발행일 기준 최근 7일 이내, 유의는 제목이나 요약에 미분양·청약 미달·할인분양·공매·공실 등이 있는 기사입니다. 개선됐다는 기사도 포함됩니다.</p>
-  <p>※ ■ 요약은 원문을 바탕으로 별도 작성한 것이며, 자동 수집 기사에는 요약이 없습니다. 활용 전 원문 확인이 필요합니다.</p>
+  <p>※ 매일 아침 6시경 갱신, 신규는 기사 발행일 기준 최근 7일 이내입니다.</p>
+  <p>※ ■ 요약은 원문을 바탕으로 별도 작성한 것이며, 요약이 없는 기사도 있습니다. 활용 전 원문 확인이 필요합니다.</p>
 </div></footer>
 <script>
-const $=i=>document.getElementById(i),CATS=["전체","유의","분양·청약","개발·정비","교통·인프라","시장·금융"],PREV=4;
-let S=[],I=[],K={},st={p:"",c:"전체",d:0,q:""};
+const $=i=>document.getElementById(i),CATS=["전체","분양·청약","개발·인허가","시장·금융"],PREV=4;
+let S=[],I=[],st={p:"",c:"전체",d:0,q:""};
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){if(x.startsWith("on"))e[x]=a[x];else if(a[x]!=null)e.setAttribute(x,a[x])}e.append(...k.filter(x=>x!=null));return e};
 const age=d=>Math.floor((Date.now()-new Date(d+"T00:00:00+09:00"))/864e5);
 const dt=d=>"'"+d.slice(2).replaceAll("-",".");
-const match=i=>(st.c==="전체"||(st.c==="유의"?!!i.r:i.c===st.c))&&(!st.d||age(i.d)<=st.d)&&(!st.q||(i.t+" "+(i.n||"")).toLowerCase().includes(st.q.toLowerCase()));
-function item(i,name){
+const match=i=>(st.c==="전체"||i.c===st.c)&&(!st.d||age(i.d)<=st.d)&&(!st.q||(i.t+" "+(i.n||"")).toLowerCase().includes(st.q.toLowerCase()));
+function item(i){
   const more=(i.m||[]).length;
   return el("li",{},el("time",{datetime:i.d},dt(i.d),age(i.d)<=7?el("b",{},"신규"):null),
     el("div",{},el("a",{class:"t",href:/^https?:\/\//.test(i.u)?i.u:"#",target:"_blank",rel:"noopener noreferrer"},i.t),
       i.n?el("p",{class:"n"},"■ "+i.n):null,
-      el("p",{class:"m"},name===true?S.find(s=>s.id===i.p).name+" | ":null,i.r?el("span",{class:"rk"},i.r):null,i.r?" | ":null,el("b",{},i.c)," | "+i.s+(more?` | 유사 보도 ${more}건`:""))));
+      el("p",{class:"m"},el("b",{},i.c)," | "+i.s+(more?` | 유사 보도 ${more}건`:""))));
 }
 function go(p){st.p=p;history.replaceState(null,"",p?"#"+p:location.pathname);draw();scrollTo(0,0)}
-const n0=v=>v.toLocaleString("ko-KR"),sg=(a,b)=>b==null?"자료 없음":a===b?"변동 없음":(a>b?"+":"-")+n0(Math.abs(a-b));
-const ym=m=>`'${m.slice(2,4)}.${m.slice(4)}`,bad=c=>c.r<1?2:c.lo?1:0;
-const under=k=>k.c.filter(c=>c.r<1).length;
-function ind(s){const k=K[s.id];if(!k)return null;const u=under(k);
-  return el("p",{class:"ind"},`${k.a} 미분양 `,el("b",{},n0(k.v)+"가구"),` (${ym(k.m)}, 전월 대비 ${sg(k.v,k.p)}, 1년 전 대비 ${sg(k.v,k.y)})`,
-    k.c.length?` | 최근 1년 ${k.sub||k.a} 분양 ${k.c.length}곳 중 `:null,k.c.length?el("span",{class:u?"rk":""},`1순위 미달 ${u}곳`):null)}
-const row=(tag,cs)=>el("tr",{},...cs.map(c=>{const x=el(tag,{class:c[1]||null});x.append(c[0]);return x}));
-function table(head,rows){return el("div",{class:"scroll",tabindex:"0"},el("table",{},el("thead",{},row("th",head)),el("tbody",{},...rows)))}
-function detail(s){const k=K[s.id];if(!k||!k.c.length)return null;
-  return el("div",{style:"margin:16px 0 22px"},el("strong",{},`최근 1년 ${k.sub||k.a} 분양단지 1순위 경쟁률`),
-    table([["모집공고"],["단지명"],["세대수","r"],["1순위 평균","r"],["결과"]],k.c.map(c=>row("td",[[dt(c.d)],[/^https:/.test(c.u)?el("a",{href:c.u,target:"_blank",rel:"noopener noreferrer"},c.n):c.n],[n0(c.h),"r"],[c.r.toFixed(2)+"대 1","r"],
-      [bad(c)===2?el("span",{class:"rk"},"미달"):bad(c)===1?`${c.k}개 타입 중 ${c.lo}개 미달`:"전 타입 1대 1 이상"]]))),
-    el("p",{class:"src"},"※ 출처: 청약홈(1순위 평균 1대 1 미만을 '미달'로 표시, 월 1회 갱신)"))}
-function board(){return el("section",{},el("div",{class:"sh"},el("h2",{},"사업장별 미분양·청약 지표")),
-  table([["사업장"],["시군구"],["미분양","r"],["전월 대비","r"],["1년 전 대비","r"],["최근 1년 1순위 미달","r"]],S.filter(s=>K[s.id]).map(s=>{const k=K[s.id],u=under(k);
-    return row("td",[[el("button",{type:"button",onclick:()=>go(s.id)},s.name)],[k.a],[n0(k.v),"r"],[k.p!=null&&k.v>k.p?el("b",{},sg(k.v,k.p)):sg(k.v,k.p),"r"],[k.y!=null&&k.v>k.y?el("b",{},sg(k.v,k.y)):sg(k.v,k.y),"r"],[k.c.length?el("span",{class:u?"rk":null},`${k.c.length}곳 중 ${u}곳`):"공개 단지 없음","r"]])})),
-  el("p",{class:"src"},`※ 출처: 국토교통부 미분양(${ym(Object.values(K)[0].m)} 기준, 가구), 청약홈. 월 1회 갱신, 증가한 수치는 굵게 표시`))}
-const uniq=L=>{const h=new Set;return L.filter(i=>!h.has(i.u)&&h.add(i.u))};
 function sec(s,one){
   const L=I.filter(i=>i.p===s.id&&match(i)),filtered=st.c!=="전체"||st.d||st.q;
   if(!one&&!L.length&&filtered)return null;
   const q=encodeURIComponent(s.q);
   return el("section",{},el("div",{class:"sh"},el("h2",{},one?s.name:el("button",{type:"button",onclick:()=>go(s.id)},s.name)),el("span",{class:"mute"},s.loc)),
-    ind(s),
     one?el("p",{class:"near"},"주요 이슈: "+s.near.join(", ")):null,
     one?el("div",{class:"ext"},el("span",{class:"mute"},"실시간 검색"),...[["네이버 뉴스","https://search.naver.com/search.naver?where=news&sort=1&query="],["구글 뉴스","https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q="],["다음 뉴스","https://search.daum.net/search?w=news&sort=recency&q="]].map(([n,u])=>el("a",{href:u+q,target:"_blank",rel:"noopener noreferrer"},n))):null,
-    one&&!filtered?detail(s):null,
-    L.length?el("ul",{},...(one?L:pick(L)).map(i=>item(i))):el("p",{class:"empty"},filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
+    L.length?el("ul",{},...(one?L:L.slice(0,PREV)).map(item)):el("p",{class:"empty"},filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
     !one&&L.length>PREV?el("button",{class:"more",type:"button",onclick:()=>go(s.id)},`${s.name} 기사 ${L.length}건 모두 보기`):null);
 }
 function draw(){
-  $("cats").replaceChildren(...CATS.map(c=>el("button",{type:"button",class:c==="유의"?"w":null,"aria-pressed":c===st.c,onclick:()=>{st.c=c;draw()}},c)));
-  const nv=(id,n)=>{const L=I.filter(i=>!id||i.p===id),w=L.filter(i=>age(i.d)<=7).length;
+  $("cats").replaceChildren(...CATS.map(c=>el("button",{type:"button","aria-pressed":c===st.c,onclick:()=>{st.c=c;draw()}},c)));
+  const row=(id,n)=>{const L=I.filter(i=>!id||i.p===id),w=L.filter(i=>age(i.d)<=7).length;
     return el("button",{type:"button","aria-current":st.p===id,onclick:()=>go(id)},n,el("span",{class:"c"},w?el("b",{},"신규 "+w):null,(w?" / ":"")+L.length))};
-  $("nav").replaceChildren(nv("","전체 사업장"),...S.map(s=>nv(s.id,s.name)),el("p",{class:"mute",style:"padding:6px 10px;margin:0"},"신규: 발행 7일 이내"));
+  $("nav").replaceChildren(row("","전체 사업장"),...S.map(s=>row(s.id,s.name)),el("p",{class:"mute",style:"padding:6px 10px;margin:0"},"신규: 발행 7일 이내"));
   $("mob").value=st.p;
-  let out;
-  if(st.p)out=[sec(S.find(s=>s.id===st.p),true)];
-  else if(st.c==="유의"){const L=uniq(I.filter(match));out=[board(),el("section",{},el("div",{class:"sh"},el("h2",{},"유의 뉴스"),el("span",{class:"mute"},"청약 부진·미달, 미분양, 할인·잔여, 공매·부실, 공실")),L.length?el("ul",{},...L.map(i=>item(i,true))):el("p",{class:"empty"},"조건에 맞는 기사가 없습니다. 기간을 넓혀 보세요."))]}
-  else{out=S.map(s=>sec(s,false)).filter(Boolean);
-    if(st.c==="전체"&&!st.d&&!st.q){const W=uniq(I.filter(i=>i.r&&age(i.d)<=30));
-      if(W.length)out.unshift(el("section",{class:"top"},el("div",{class:"sh"},el("h2",{},"미분양·청약 유의 뉴스"),el("span",{class:"mute"},`최근 30일 ${W.length}건`)),el("ul",{},...W.slice(0,5).map(i=>item(i,true))),el("button",{class:"more",type:"button",onclick:()=>{st.c="유의";draw();scrollTo(0,0)}},"유의 뉴스와 사업장별 지표 모두 보기")))}}
+  const out=st.p?[sec(S.find(s=>s.id===st.p),true)]:S.map(s=>sec(s,false)).filter(Boolean);
   $("list").replaceChildren(...(out.length?out:[el("p",{class:"empty"},"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.")]));
 }
-// 미리보기에는 90일 이내 유의 기사를 먼저 보여준다
-function pick(L){const w=L.filter(i=>i.r&&age(i.d)<=90).slice(0,2);return [...w,...L.filter(i=>!w.includes(i))].slice(0,PREV).sort((a,b)=>b.d.localeCompare(a.d))}
 const get=f=>fetch(f+"?t="+Math.floor(Date.now()/6e5)).then(r=>{if(!r.ok)throw 0;return r.json()});
 Promise.all([get("sites.json"),get("data/news.json")]).then(([s,n])=>{
-  const last=id=>(n.items.find(i=>i.p===id)||{d:""}).d;
-  I=n.items;K=n.stats||{};S=s.sort((a,b)=>(a.id==="all")-(b.id==="all")||last(b.id).localeCompare(last(a.id)));
+  I=n.items;S=s;
   $("mob").append(el("option",{value:""},"전체 사업장"),...S.map(x=>el("option",{value:x.id},x.name)));
-  const c=n.checked;$("stat").textContent=`${S.filter(s=>s.id!=="all").length}개 사업장, 기사 ${I.length}건, 최근 확인 ${dt(c.slice(0,10))} ${c.slice(11,16)}`;
+  const c=n.checked;$("stat").textContent=`${S.length}개 사업장, 기사 ${I.length}건, 최근 확인 ${dt(c.slice(0,10))} ${c.slice(11,16)}`;
   const h=()=>{const p=location.hash.slice(1);st.p=S.some(x=>x.id===p)?p:""};h();addEventListener("hashchange",()=>{h();draw()});
   $("mob").onchange=e=>go(e.target.value);$("per").onchange=e=>{st.d=+e.target.value;draw()};$("q").oninput=e=>{st.q=e.target.value.trim();draw()};
   draw();
