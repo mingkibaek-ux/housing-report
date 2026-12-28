@@ -54,7 +54,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
 .kpi{padding:14px 16px 6px 0}.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line)}
 .kpi .v{font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.1}.kpi .k{font-size:13px;color:var(--mute)}.kpi .d{font-size:14px}.kpi .sub{font-size:12.5px;color:var(--mute);margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
-.sdl{font-size:13px;color:var(--mute);margin-left:-2px;white-space:nowrap}.sum{border-top:2px solid var(--ink);padding:12px 0 2px;margin:0}.sum li{list-style:none;font-size:15px;line-height:1.6;margin:0 0 6px}.sum b{margin-right:4px}
+.sdl{font-size:13px;color:var(--mute);margin-left:-2px;white-space:nowrap}.sumh{font-weight:700;font-size:16px;margin:0 0 6px}.sum{border-top:2px solid var(--ink);padding:10px 0 2px;margin:0}.sum li{list-style:none;font-size:15px;line-height:1.6;margin:0 0 6px}.sum b{margin-right:4px}
 .up{color:var(--good)}.dn{color:var(--bad)}.kfoot{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0;border-left:0}}
 </style>
@@ -73,8 +73,8 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--tl);outline-of
 .fig{position:relative;height:300px;margin:4px 0 0;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}.legend i.ln{height:3px;width:18px;vertical-align:3px;background:var(--red)}.legend i.ln.g{background:var(--gray)}td .neg{color:var(--neg);font-weight:700}
 .note,.src{font-size:13px;color:var(--mute);margin:4px 0 0}.src{margin-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:14px}table.cmp{font-size:13px}table.cmp td,table.cmp th{padding:5px 5px}
-th,td{padding:5px 8px;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}table.cmp{font-size:13px}table.cmp td,table.cmp th{padding:2px 5px}
+th,td{padding:2px 8px;line-height:1.35;border:1px solid var(--ink);border-left:0;border-right:0;text-align:right;white-space:nowrap}
 td+td,th+th{border-left:1px solid var(--ink)}
 th{background:var(--tl);color:#fff;font-weight:500;text-align:center;white-space:normal}
 td.l{text-align:left;background:var(--sub)}td.lp{text-align:left}td.w{white-space:normal}
@@ -202,12 +202,12 @@ function report(){
     '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
     '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
   const bjTxt=s.bjd;
-  const trSec=per?{h:`2. ${s.unit} 실거래가 현황`,
+  const trSec=per?{h:`2. ${s.unit} 최근 1년 실거래가 현황(${rtL(per)})`,
     lines:[tD.length?`■ 대상지 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
-    tables:[{title:`1) ${s.gd}(법정동) 실거래가 Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:trNotes,src:SRC.rt+', '+SRC.sp},
-            {title:`2) ${s.unit} 실거래가 Top10`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:i===3?w+0.1:w)],lc:3,wrap:[1,2],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
+    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10 (단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래)`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:[],src:SRC.rt+', '+SRC.sp},
+            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 (대표거래 기준 동일)`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:i===3?w+0.1:w)],lc:3,wrap:[1,2],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
              notes:[],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
@@ -221,7 +221,7 @@ function report(){
                {id:2,title:dn,labels:yhC,bars:ysC.map(y=>dv(y)['인구']),line:ysC.map(y=>dv(y)['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true}],
        chartNotes:[],chartSrc:SRC.pop,
        tables:[popTable('인구','1) 행정동별 인구',revN),popTable('세대수','2) 행정동별 세대수',revN)]},
-      {h:`1. ${s.unit} 분양현황`,
+      {h:`1. ${s.unit} 5개년 분양현황`,
        lines:[`■ '22.01~${lastSup} ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양됨`,...(s.guT?[gLine]:[]),dLine,uLine()],
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
@@ -264,7 +264,7 @@ function render(){
   const cl=v=>v==null?'':v>=0?'up':'dn';
   $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}(법정동)`;
   $('#kpis').className='';$('#kfoot').textContent='';
-  $('#kpis').innerHTML=`<ul class="sum">${R.summary.map(t=>{const k=t.indexOf(':');return `<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`}).join('')}</ul>`;
+  $('#kpis').innerHTML=`<p class="sumh">요약결론</p><ul class="sum">${R.summary.map(t=>{const k=t.indexOf(':');return `<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`}).join('')}</ul>`;
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
   const cellH=v=>cp(v).map(([t,r])=>r?`<span class="neg">${esc(t)}</span>`:esc(t)).join('');
   const T=t=>t.rows.length?`<div class="scroll"><table class="${t.cls||''}"><thead>${t.hg?`<tr>${t.hg.map(h=>h.c?`<th colspan="${h.c}">${esc(h.t)}</th>`:`<th rowspan="2">${esc(h.t)}</th>`).join('')}</tr><tr>${hgSub(t).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:`<tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`}</thead><tbody>${gridOf(t).map(g=>{const r=g.r;
@@ -332,7 +332,7 @@ function gridOf(t){const M=t.merge||0,n=t.head.length,cover=Array(n).fill(0);   
 function sheetT(wb,t){const M=t.merge||0,xv=v=>{const p=cp(v);if(p.some(q=>q[1]))return{richText:p.map(([x,r])=>({text:x,font:{name:'맑은 고딕',size:9,bold:r,color:{argb:r?'FFD00000':'FF000000'}}}))};
     if(v&&typeof v==='object')v=cellTxt(v);return v==null?null:num(v)};
   const GR=gridOf(t),rows=GR.map(g=>g.full.map(xv));
-  const ws=sheet(wb,t.title.replace(/[\\/?*\[\]:]/g,''),t.headX||t.head,rows,t.src,t.rows.map(r=>r.hi));if(t.gb)t.rows.forEach((r,k)=>{const c=ws.getCell(k+2,1);c.font={...c.font,bold:true};c.alignment={vertical:'middle',horizontal:'center'}});
+  const ws=sheet(wb,(t.sn||t.title).replace(/[\\/?*\[\]:]/g,''),t.headX||t.head,rows,t.src,t.rows.map(r=>r.hi));if(t.gb)t.rows.forEach((r,k)=>{const c=ws.getCell(k+2,1);c.font={...c.font,bold:true};c.alignment={vertical:'middle',horizontal:'center'}});
   GR.forEach((g,k)=>Object.entries(g.rs).forEach(([i,n])=>ws.mergeCells(k+2,+i+1,k+1+n,+i+1)));
   t.rows.forEach((r,k)=>ws.getRow(k+2).eachCell({includeEmpty:true},c=>{if(c.value&&c.value.richText)c.font=undefined;if(r.y&&(t.yTo?c.col<=t.yTo:t.yFrom?c.col>t.yFrom:true))c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}}}));return ws}
 const num=v=>typeof v==='string'&&/^-?[\d,]+(\.\d+)?$/.test(v)?Number(v.replace(/,/g,'')):v;
@@ -387,8 +387,8 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
   const P=(t,o={})=>new d.Paragraph({spacing:{before:o.before??0,after:o.after??80},keepNext:o.keepNext,children:[tr(t,o)]});
   const tbl=t=>{const tot=t.ws.reduce((a,b)=>a+b,0),cw=t.ws.map(w=>Math.floor(w/tot*TW));
     const TS=t.fs||TBL,MG=t.fs?28:50;
-    const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:25,bottom:25,left:MG,right:MG},verticalAlign:d.VerticalAlign.CENTER,
-      children:[new d.Paragraph({alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TS,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TS,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
+    const cell=(v,i,o={})=>new d.TableCell({width:{size:cw[i],type:d.WidthType.DXA},verticalMerge:o.vm,shading:o.fill?{type:d.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:10,bottom:10,left:MG,right:MG},verticalAlign:d.VerticalAlign.CENTER,
+      children:[new d.Paragraph({spacing:{before:0,after:0,line:240},alignment:o.head?d.AlignmentType.CENTER:i<t.lc?d.AlignmentType.LEFT:d.AlignmentType.RIGHT,keepNext:o.keep,children:o.head?[tr(v,{size:TS,bold:true,color:'FFFFFF'})]:cp(v).map(([x,r,br])=>new d.TextRun({text:x,font:F,size:TS,bold:o.bold||r,color:r?'D00000':'000000',break:br?1:undefined}))})]});
     const M=t.merge||0;
     return new d.Table({width:{size:TW,type:d.WidthType.DXA},columnWidths:cw,layout:d.TableLayoutType.FIXED,borders:{top:B,bottom:B,insideHorizontal:B,insideVertical:B,left:N,right:N},
       rows:[...(t.hg?(()=>{let i=0;const r1=[],r2=[];t.hg.forEach(h=>{const n=h.c||1;
@@ -401,7 +401,7 @@ $('#bDoc').addEventListener('click',e=>run(e.currentTarget,async()=>{const [d,X,
           return new d.TableRow({cantSplit:true,children:full.map((v,i)=>cell(v,i,{fill:r.y&&(t.yTo?i<t.yTo:t.yFrom?i>=t.yFrom:true)?'FFF2CC':t.plain?undefined:i<t.lc||(r.hi&&!t.yTo)?'EDEDED':undefined,bold:r.hi||(t.gb&&i<(t.gbN??M)),
             keep:!!GA[k+1]?.vm.some((v,j)=>v==='C'&&j>=(t.keepFrom??0)),vm:g.vm[i]==='C'?d.VerticalMergeType.CONTINUE:g.vm[i]==='R'?d.VerticalMergeType.RESTART:undefined}))})})]})};
   const note=t=>P(t,{size:NOTE,before:40,after:20}),src=t=>P('※출처: '+t,{size:NOTE,after:220,before:40});
-  const kids=[P('요약',{size:24,bold:true,after:100,keepNext:true}),...R.summary.map((t,i)=>{const k=t.indexOf(':');return new d.Paragraph({spacing:{after:i===2?240:80},children:[tr(t.slice(0,k+1),{bold:true}),tr(t.slice(k+1))]})})];
+  const kids=[P('요약결론',{size:24,bold:true,after:100,keepNext:true}),...R.summary.map((t,i)=>{const k=t.indexOf(':');return new d.Paragraph({spacing:{after:i===2?240:80},children:[tr(t.slice(0,k+1),{bold:true}),tr(t.slice(k+1))]})})];
   R.secs.forEach((sec,si)=>{kids.push(P(sec.h,{size:24,bold:true,before:si?240:0,after:100,keepNext:true}));sec.lines.forEach((l,i)=>kids.push(P(l,{after:i===sec.lines.length-1?100:80})));
     if(sec.charts.length){kids.push(P(`@@CHARTS${sec.charts[0].id}@@`,{keepNext:true}));sec.chartNotes.forEach(n=>kids.push(note(n)));kids.push(src(sec.chartSrc))}
     sec.tables.forEach(t=>{kids.push(P(t.title,{bold:true,before:120,after:60,keepNext:true}));kids.push(t.rows.length?tbl(t):P(t.empty));t.notes.forEach(n=>kids.push(note(n)));kids.push(src(t.src))})});
