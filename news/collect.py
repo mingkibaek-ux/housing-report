@@ -81,6 +81,10 @@ def category(title):
             return name
 
 def classify(a, site):
+    cat = pick(a, site)
+    return None if cat in site.get("skip", []) else cat
+
+def pick(a, site):
     """제목에 지명이 있거나, 요약 앞부분에 지명이 있으면서 제목이 부동산 주제일 때만 채택."""
     if re.search(NOISE, a["t"]) or (site.get("notopic") and re.search(site["notopic"], a["t"])):
         return None

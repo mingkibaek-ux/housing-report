@@ -1,15 +1,16 @@
 {
-"checked": "2026-12-28T10:12+09:00",
+"checked": "2026-12-28T10:33+09:00",
 "feeds": 65,
-"ok": 64,
+"ok": 65,
 "items": [
 {
 "p": "guwol",
 "d": "2026-12-28",
-"c": "분양·청약",
-"t": "[르포] 선착순인 옆 단지보다 고분양가…'영종 자이르네' 청약 먹구름",
-"s": "스트레이트뉴스",
-"u": "https://www.straightnews.co.kr/news/articleView.html?idxno=318622"
+"c": "시장·금융",
+"t": "1년 전 전망, 얼마나 맞았을까…2026년 상업용 부동산 시장 결산",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/1nyeon-jeon-jeonmang-eolmana-majasseulgga-2026nyeon-sangeobyong-budongsan-sijang-gyeolsan/",
+"n": "'26년 오피스는 사옥 확보 수요, 물류센터는 국내 투자자 복귀가 시장을 이끈 것으로 정리됨"
 },
 {
 "p": "hangdong",
@@ -151,12 +152,48 @@
 },
 {
 "p": "sinchon",
+"d": "2026-12-21",
+"c": "시장·금융",
+"t": "코람코·LH 개발앵커리츠, 마포 상수동 주상복합에 첫 300억 투자",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/koramko-lh-gaebalaengkeoriceu-mapo-sangsudong-jusangboghabe-ceos-300eog-tuja/",
+"n": "인근 상수동 브릿지론 구조 개선 사례, '27년 1분기 본PF 전환과 착공을 추진함"
+},
+{
+"p": "jungnim",
+"d": "2026-12-20",
+"c": "시장·금융",
+"t": "메트로·서울로부지(이오타2) 오피스 개발, 2조원 본PF 조달 협의 착수",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/meteuro-seoulrobuji-iota2-opiseu-gaebal-2joweon-bonpf-jodal-hyeobyi-cagsu/",
+"n": "서울역 인근 대형 오피스 공급 예정지, '27.04 브릿지론 만기 전 본PF 전환을 추진함"
+},
+{
+"p": "sinchon",
 "d": "2026-12-18",
 "c": "개발·인허가",
 "t": "침체된 신촌 상권에 49층 주상복합 들어선다… 497세대 공급",
 "s": "서울아파트신문",
 "u": "https://www.seoulapt.co.kr/news/articleView.html?idxno=1679",
 "n": "마포4구역 5·6·7·10지구 통합심의 조건부 의결, 공공임대 53세대가 포함됨"
+},
+{
+"p": "hangdong",
+"d": "2026-12-17",
+"c": "시장·금융",
+"t": "물류센터 매물 쏟아진다…내년 거래 증가 예고",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/mulryusenteo-maemul-ssodajinda-naenyeon-georae-jeungga-yego/",
+"n": "11월 이후 매각 추진 6건, 담보대출 차환 부담으로 '27년 매물이 더 늘 전망임"
+},
+{
+"p": "yongsan",
+"d": "2026-12-17",
+"c": "시장·금융",
+"t": "이지스·블리츠 개발 용산 나진상가 17·18동(특계8), 내년 초 1.5조 PF 시동",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/ijiseu-beulriceu-gaebal-yongsan-najinsangga-17-18dong-teuggye8guyeog-naenyeon-co-1-5jo-pf-sidong/",
+"n": "바로 옆 특계8구역 업무복합시설, 주관 증권사 3곳을 정하고 '27년 초 대주 모집 예정임"
 },
 {
 "p": "anyang",
@@ -217,6 +254,15 @@
 "n": "2차 펀드 운용사 10곳 선정, '27년 상반기 조성 예정이며 신촌이 투자 사례로 언급됨"
 },
 {
+"p": "sinchon",
+"d": "2026-12-10",
+"c": "시장·금융",
+"t": "캠코 PF정상화펀드 운용사 10곳 선정…내년 4월부터 3조 가동",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/kaemko-pfjeongsanghwapeondeu-unyongsa-10gos-seonjeong-naenyeon-4weolbuteo-3jo-gadong/",
+"n": "1차 운용사 5곳이 모두 재선정됐고 금융그룹 계열이 새로 합류함"
+},
+{
 "p": "beomeo",
 "d": "2026-12-07",
 "c": "분양·청약",
@@ -235,6 +281,33 @@
 "n": "최근 4개 분기 연속 지식산업센터 신규 분양 없음, 용도전환 특별법안이 논의 중임"
 },
 {
+"p": "hangdong",
+"d": "2026-12-07",
+"c": "시장·금융",
+"t": "공매 14차례 유찰된 원창동 저온 물류센터, 큐브인더스트리얼이 1580억원에 수의거래 완료",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/gongmae-14carye-yucaldoen-weoncangdong-jeoon-mulryusenteo-kyubeuindeoseuteurieoli-1580eogweone-suyigyeyag-maeib/",
+"n": "인천 원창동 저온 창고를 최종 공매예정가에 매입, 상온으로 전환해 임차인을 구할 계획임"
+},
+{
+"p": "jeju",
+"d": "2026-12-06",
+"c": "시장·금융",
+"t": "파라다이스·코람코, 메종글래드 제주 2200억에 인수…케이스퀘어 홍대 이어 두 번째",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/paradaiseu-koramko-mejonggeulraedeu-jeju-2200eoge-insu-keiseukweeo-hongdae-ieo-du-beonjjae/",
+"n": "카지노가 입점한 제주 도심 호텔 거래로, 파라다이스가 펀드에 500억원을 출자함"
+},
+{
+"p": "radice",
+"d": "2026-12-04",
+"c": "시장·금융",
+"t": "에프엘운용, 리츠 AMC 인가…미분양 CR리츠 공략",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/epeuelunyong-riceu-amc-inga-mibunyang-crriceu-gongryag/",
+"n": "국토부 겸영 인가를 받아 미분양 CR리츠 시장에 신규 진입함"
+},
+{
 "p": "pyeongtaek",
 "d": "2026-12-03",
 "c": "분양·청약",
@@ -251,6 +324,15 @@
 "s": "한국경제",
 "u": "https://www.hankyung.com/article/2026120380721",
 "n": "궁전맨션 538→620가구 재건축, '27.3월경 시공사 선정 예정임"
+},
+{
+"p": "yongsan",
+"d": "2026-12-03",
+"c": "시장·금융",
+"t": "블리츠운용, 용산 전자상가 특계7구역 2600억 본PF 완료",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/beulriceuunyong-yongsan-jeonjasangga-teuggye7guyeog-2600eog-bonpf-wanryo/",
+"n": "전자상가 특계7구역 오피스 개발, 11월 말 본PF 기표를 마침"
 },
 {
 "p": "radice",
@@ -370,6 +452,15 @@
 "n": "10월 드롭액과 카지노 순매출이 역대 최대로 집계됨"
 },
 {
+"p": "sinchon",
+"d": "2026-11-08",
+"c": "시장·금융",
+"t": "부동산PF 침체에도 신촌 마포4구역 3개 지구 4200억 브릿지론 조달",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/budongsanpf-cimceedo-sincon-mapo4guyeog-3gae-jigu-4200eog-beurisjiron-jodal/",
+"n": "4-9지구를 포함한 3개 지구에서 브릿지론 리파이낸싱 2건이 성사됨"
+},
+{
 "p": "anyang",
 "d": "2026-11-06",
 "c": "개발·인허가",
@@ -388,6 +479,15 @@
 "n": "캠코펀드가 정비4구역 4-1·4-12지구에 760억원 투자, 해당 펀드 소진율은 82.5%임"
 },
 {
+"p": "pyeongtaek",
+"d": "2026-11-02",
+"c": "시장·금융",
+"t": "금호건설, LH·HUG 민간참여사업 첫 대출보증…평택고덕 A-63에 연 4.7% 조달",
+"s": "딜북뉴스",
+"u": "https://www.dealbook.co.kr/geumhogeonseol-lh-hug-mingancamyeosaeob-ceos-daeculbojeung-pyeongtaeggodeog-a-63e-yeon-4-7-jodal/",
+"n": "HUG 보증 한도 1,528억원을 승인받아 연 4.7% 수준으로 자금을 조달함"
+},
+{
 "p": "yongsan",
 "d": "2026-10-29",
 "c": "시장·금융",
@@ -395,6 +495,15 @@
 "s": "디지털데일리",
 "u": "https://www.ddaily.co.kr/page/view/2026102914174121550",
 "n": "쿠시먼 3분기 A급 기준, 전분기보다 0.8%p 낮지만 1년 전보다는 0.8%p 높음"
+},
+{
+"p": "guwol",
+"d": "2026-10-29",
+"c": "시장·금융",
+"t": "오피스 임대료 오르고 상가는 하락…뚝섬·명동은 관광객 수요에 강세",
+"s": "파이낸셜뉴스",
+"u": "https://www.fnnews.com/news/202610291451146227",
+"n": "3분기 인천 오피스 공실률 12.5%(전국 8.2%, 서울 5.4%), 표본 개편으로 이전 분기와 직접 비교는 안 됨"
 },
 {
 "p": "dongtan",
@@ -523,15 +632,6 @@
 "n": "나진상가 12·13구역 오피스동(연면적 3.3만㎡) 임차인 유치에 착수함"
 },
 {
-"p": "guwol",
-"d": "2026-09-17",
-"c": "분양·청약",
-"t": "같은 생활권인데 청약 희비…분양가·입지 좌우",
-"s": "인천일보",
-"u": "https://www.incheonilbo.com/news/articleView.html?idxno=1332373",
-"n": "구월아트파크 496가구 중 278가구 미달, 높은 분양가가 원인으로 지목됨"
-},
-{
 "p": "sinchon",
 "d": "2026-09-17",
 "c": "시장·금융",
@@ -613,6 +713,15 @@
 "n": "마포3구역 3지구 통합심의 통과, 전용 59·84㎡ 중심 298가구 공급 계획임"
 },
 {
+"p": "guwol",
+"d": "2026-07-30",
+"c": "시장·금융",
+"t": "전국 오피스 공실률 9% 돌파…3년 만에 최고치",
+"s": "한국경제",
+"u": "https://www.hankyung.com/article/202607306057i",
+"n": "2분기 전국 공실률 9.0%, 임대가격지수는 서울·경기·부산만 오르고 나머지 지역은 하락함"
+},
+{
 "p": "radice",
 "d": "2026-07-13",
 "c": "분양·청약",
@@ -631,15 +740,6 @@
 "n": "충북 5월 1순위 평균 2.67대 1로 하락, 청주 상당구 단지는 0.22대 1에 그침"
 },
 {
-"p": "guwol",
-"d": "2026-06-14",
-"c": "분양·청약",
-"t": "인천 송도 ‘웃고’ 구월·검암 ‘울고’…신도시·원도심 청약 성적표 희비",
-"s": "경기일보(다음)",
-"u": "https://v.daum.net/v/20260614050110501",
-"n": "구월아트파크 평균 0.76대 1로 전 타입 미달됨"
-},
-{
 "p": "pyeongtaek",
 "d": "2026-06-11",
 "c": "분양·청약",
@@ -649,33 +749,6 @@
 "n": "산업시설용지 공급 일정과 입주 가능 업종을 안내함"
 },
 {
-"p": "guwol",
-"d": "2026-05-19",
-"c": "분양·청약",
-"t": "‘힐스테이트 구월아트파크’ 특별공급 미달…고분양가·적은 가구 수 영향",
-"s": "경기일보",
-"u": "https://www.kyeonggi.com/article/20260519580115",
-"n": "특별공급 217가구 중 45가구만 신청(20.7%), 전용 84㎡ 분양가 7.5~9.1억원 수준임"
-},
-{
-"p": "guwol",
-"d": "2026-05-14",
-"c": "분양·청약",
-"t": "현대엔지니어링, 인천 구월동 496세대 분양…유주택자 청약 가능",
-"s": "서울경제",
-"u": "https://www.sedaily.com/article/20043879",
-"n": "힐스테이트 구월아트파크 계약금 1,000만원, '30.10월 입주 예정임"
-},
-{
-"p": "guwol",
-"d": "2026-05-06",
-"c": "개발·인허가",
-"t": "구월동 핵심 입지 들어서는 '힐스테이트 구월아트파크' … 역세권·개발 수혜 기대",
-"s": "뉴데일리",
-"u": "https://biz.newdaily.co.kr/site/data/html/2026/05/06/2026050600138.html",
-"n": "옛 롯데백화점 부지, 예술회관역 직결 전용 84·101㎡ 496가구 규모임"
-},
-{
 "p": "chungju",
 "d": "2026-04-03",
 "c": "개발·인허가",
@@ -683,15 +756,6 @@
 "s": "톱스타뉴스",
 "u": "https://www.topstarnews.net/news/articleView.html?idxno=16024479",
 "n": "약 276억원 규모 공사계약, 공사기간은 '28.11.06까지로 공시됨"
-},
-{
-"p": "guwol",
-"d": "2026-03-18",
-"c": "개발·인허가",
-"t": "인천 원도심 주거축 재편… 남동구 구월동 신주거 핵심지로 부상",
-"s": "헤럴드경제",
-"u": "https://biz.heraldcorp.com/article/10696783",
-"n": "구월아이시티 약 220만㎡·1.6만 가구 조성사업이 추진 중임"
 },
 {
 "p": "jungnim",

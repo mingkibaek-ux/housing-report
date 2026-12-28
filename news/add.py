@@ -8,14 +8,14 @@ import collect as c
 
 items = json.load(open(sys.argv[1], encoding="utf-8"))
 data = json.loads(c.OUT.read_text("utf-8"))
-ids = {s["id"] for s in json.loads((c.HERE / "sites.json").read_text("utf-8"))}
+ids = {s["id"]: s.get("skip", []) for s in json.loads((c.HERE / "sites.json").read_text("utf-8"))}
 cats = {"분양·청약", "개발·인허가", "시장·금융"}
 now = datetime.now(c.KST)
 lo, hi = (now - timedelta(days=c.KEEP_DAYS)).strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d")
 new = filled = 0
 for i in items:
     i = {k: str(i.get(k, "")).strip() for k in "pdctsun"}
-    if i["p"] not in ids or i["c"] not in cats or not re.fullmatch(r"\d{4}-\d\d-\d\d", i["d"]) or not lo <= i["d"] <= hi \
+    if i["p"] not in ids or i["c"] not in cats or i["c"] in ids[i["p"]] or not re.fullmatch(r"\d{4}-\d\d-\d\d", i["d"]) or not lo <= i["d"] <= hi \
             or not re.match(r"https?://", i["u"]) or not i["t"] or not i["s"] or len(i["n"]) > 120:
         print("제외", i["p"], i["d"], i["c"], i["t"][:40]); continue
     old = next((x for x in data["items"] if x["p"] == i["p"] and c.key(x["u"]) == c.key(i["u"])), None)

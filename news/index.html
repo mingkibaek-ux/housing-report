@@ -88,7 +88,7 @@ function sec(s,one){
   return el("section",{},el("div",{class:"sh"},el("h2",{},one?s.name:el("button",{type:"button",onclick:()=>go(s.id)},s.name)),el("span",{class:"mute"},s.loc)),
     one?el("p",{class:"near"},"주요 이슈: "+s.near.join(", ")):null,
     one?el("div",{class:"ext"},el("span",{class:"mute"},"실시간 검색"),...[["네이버 뉴스","https://search.naver.com/search.naver?where=news&sort=1&query="],["구글 뉴스","https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q="],["다음 뉴스","https://search.daum.net/search?w=news&sort=recency&q="]].map(([n,u])=>el("a",{href:u+q,target:"_blank",rel:"noopener noreferrer"},n))):null,
-    L.length?el("ul",{},...(one?L:L.slice(0,PREV)).map(item)):el("p",{class:"empty"},filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
+    L.length?el("ul",{},...(one?L:L.slice(0,PREV)).map(item)):el("p",{class:"empty"},one&&(s.skip||[]).includes(st.c)?s.skipmsg:filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
     !one&&L.length>PREV?el("button",{class:"more",type:"button",onclick:()=>go(s.id)},`${s.name} 기사 ${L.length}건 모두 보기`):null);
 }
 function draw(){
