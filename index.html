@@ -207,9 +207,9 @@ function report(){
     lines:[tD.length?`■ 대상지 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
-    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10 (단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래)`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:[],src:SRC.rt+', '+SRC.sp},
-            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 (대표거래 기준 동일)`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:i===3?w+0.1:w)],lc:3,wrap:[1,2],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
-             notes:[],src:SRC.rt+', '+SRC.sp}]}:null;
+    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
+            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:i===3?w+0.1:w)],lc:3,wrap:[1,2],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
+             notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
     if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
@@ -229,7 +229,7 @@ function report(){
        tables:[
         {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
-         notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시'],
+         notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],
          src:SRC.sup+', '+SRC.sp},
         {title:'2) 동별 분양세대',head:['읍면동(법정동)',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
