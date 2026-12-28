@@ -68,7 +68,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color
 <footer><div class="wrap">
   <p>※ 출처: 각 언론사 공개 RSS 및 원문 기사. 제목을 누르면 원문으로 이동합니다.</p>
   <p>※ 매일 아침 6시경 갱신, 신규는 기사 발행일 기준 최근 7일 이내입니다.</p>
-  <p>※ 직결은 해당 사업장 자체를 다룬 기사로, 각 사업장 맨 위에 표시합니다. 나머지는 인근 지역·시장 기사입니다.</p>
+  <p>※ 직결은 지번, 건물명, 구역명으로 해당 사업장이 확인된 기사입니다. 이름이 비슷한 다른 사업과 인근 지역·시장 기사에는 표시하지 않습니다. 사업장별 기준은 왼쪽에서 사업장을 누르면 나옵니다.</p>
   <p>※ ■ 요약은 원문을 바탕으로 별도 작성한 것이며, 요약이 없는 기사도 있습니다. 활용 전 원문 확인이 필요합니다.</p>
 </div></footer>
 <script>
@@ -92,6 +92,7 @@ function sec(s,one){
   const q=encodeURIComponent(s.q);
   return el("section",{},el("div",{class:"sh"},el("h2",{},one?s.name:el("button",{type:"button",onclick:()=>go(s.id)},s.name)),el("span",{class:"mute"},s.loc)),
     one?el("p",{class:"near"},"주요 이슈: "+s.near.join(", ")):null,
+    one&&s.basis?el("p",{class:"near"},el("span",{class:"kb"},"직결"),s.basis+" | 제외: "+s.not):null,
     one?el("div",{class:"ext"},el("span",{class:"mute"},"실시간 검색"),...[["네이버 뉴스","https://search.naver.com/search.naver?where=news&sort=1&query="],["구글 뉴스","https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q="],["다음 뉴스","https://search.daum.net/search?w=news&sort=recency&q="]].map(([n,u])=>el("a",{href:u+q,target:"_blank",rel:"noopener noreferrer"},n))):null,
     L.length?el("ul",{},...(one?L:top).map(item)):el("p",{class:"empty"},one&&(s.skip||[]).includes(st.c)?s.skipmsg:filtered?"조건에 맞는 기사가 없습니다. 분류나 기간을 넓혀 보세요.":"아직 수집된 기사가 없습니다."),
     !one&&L.length>top.length?el("button",{class:"more",type:"button",onclick:()=>go(s.id)},`${s.name} 기사 ${L.length}건 모두 보기`):null);

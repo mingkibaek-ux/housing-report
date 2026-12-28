@@ -121,9 +121,16 @@ def dropped():
     rows = [l.split(None, 1) for l in DROP.read_text("utf-8").splitlines() if l.strip() and not l.startswith("#")] if DROP.exists() else []
     return {(p, key(u.strip())) for p, u in rows}
 
-def is_direct(site, *texts):
-    """사업장 자체를 다룬 기사인지. 제목·요약에 사업장 고유 명칭이 있을 때만 참."""
-    return bool(site.get("direct") and any(re.search(site["direct"], t or "") for t in texts))
+def is_direct(site, title, lead=""):
+    """사업장 자체를 다룬 기사인지. 지번·건물명·구역명 등 고유 식별자(direct)가 있어야 하고,
+    이름이 비슷한 다른 사업(other)이 함께 나오면 자동으로는 표시하지 않는다(매일 아침 본문 확인 후 표시)."""
+    d, o = site.get("direct"), site.get("other")
+    if not d:
+        return False
+    if re.search(d, title):
+        return not (o and re.search(o, title))
+    text = title + " " + (lead or "")
+    return bool(re.search(d, text)) and not (o and re.search(o, text))
 
 def main():
     now = datetime.now(KST)
