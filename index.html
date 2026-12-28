@@ -231,7 +231,7 @@ function report(){
   const TR=(D.trade.rows||[]).filter(r=>r.sd===s.sido&&r.u===s.unit).map(r=>{const t=String(r.b).split(' ');return{...r,bb:t.length>1&&/[읍면]$/.test(t[0])?t[0]:r.b}}),EFF={A:0.75,O:0.5},per=D.trade.meta?.['기간']||'';
   const rtL=p=>p?`'${p.slice(2,4)}.${p.slice(4,6)}~'${p.slice(9,11)}.${p.slice(11,13)}`:'';
   const hdOf=b=>{const M=D.regions[s.sido]?.[s.unit]?.['법정동']||{},t=String(b).split(' '),em=t.length>1&&/[읍면]$/.test(t[0])?t[0]:'';const h=[...new Set(M[b]||M[t[t.length-1]]||(em?[em]:[]))];return h.length?h.slice(0,2).join(', ')+(h.length>2?' 등':''):b};
-  const trRow=(r,hl,wd)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n+(hl?' *':''),...(wd?[r.b]:[]),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',fmt(r.ar,2),r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
+  const trRow=(r,hl,wd)=>({y:hl,hi:hl,c:[r.k==='A'?'아파트':'오피스텔',r.n,...(wd?[r.b]:[]),r.y?`'${String(r.y).slice(2)}`:'-',r.c??'-',r.h??'-',fmt(r.ar,2),r.f+'층',r.pp,`'${r.d.slice(2,4)}.${r.d.slice(4,6)}.${r.d.slice(6)}`]});
   const top=a=>a.slice().sort((x,y)=>y.pp-x.pp).slice(0,10);
   const tD=top(TR.filter(r=>s.bjds.includes(r.bb))),tS=top(TR);
   const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','전용㎡','층수','전용 평당가(만원)','거래일자'],trWs=[0.8,2.85,0.85,1.6,0.75,0.85,0.65,1.0,1.1];
