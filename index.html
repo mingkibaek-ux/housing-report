@@ -169,7 +169,7 @@ function report(){
   const ysC=s.yms.slice().reverse(),yhC=ysC.map(ymL);              // 모든 표·그래프: 왼쪽 과거 → 오른쪽 최신
   const yrsC=s.years.slice().reverse(),supC=s.supY.slice().reverse(),unC=s.unYm.slice().reverse();
   const tg=s.hds.length?1:null,tv=s.tv,dv=y=>({인구:tv[y]?.['인구']??null,세대수:tv[y]?.['세대수']??null});
-  const hdL=s.hds.join('·')||'-',bjL=s.bjd,dn=`${s.gd}(법정동) 관할 행정동(${hdL})`;
+  const hdL=s.hds.join('·')||'-',bjL=s.bjd,dn=`${s.gd} 관할 행정동(${hdL})`;
   const gmP=gmap(),guOf=n=>gmP[n]||'기타',tgGu=guOf(s.dong);
   const guList=s.hasGu?[...new Set(s.rows.map(r=>guOf(r.n)))].sort((a,b)=>(b===tgGu)-(a===tgGu)||a.localeCompare(b,'ko')):[];
   const totR={v:s.tot,note:''},G0=s.hasGu?1:0;
@@ -180,7 +180,7 @@ function report(){
             return rs.map((r,i)=>{const c=[r.n+(r.hi?' (관할)':''),...popVals(r,k)];return i?{hi:r.hi,y:r.hi,cont:true,c}:{hi:r.hi,y:r.hi,span:rs.length,c:[g,...c]}})})
           :s.rows.map(r=>({hi:r.hi,y:r.hi,c:[r.n+(r.hi?' (관할)':''),...popVals(r,k)]}))),
           {hi:true,c:[...(s.hasGu?['합계','']:['합계']),...popVals(totR,k)]}],notes,src:SRC.pop});
-  const revN=(()=>{const nr=s.rows.filter(r=>r.note);return [`주1) 인구·세대수는 법정동 단위로 공표되지 않아 대상지 법정동(${s.bjd})의 관할 행정동 기준`,...(nr.length?[`주2) 행정구역 개편: ${nr.map(r=>`${r.n}(${r.note.replace('행정구역 개편: ','')})`).join(', ')}`]:[])]})();
+  const revN=(()=>{const nr=s.rows.filter(r=>r.note);return [`주1) 인구·세대수는 법정동 단위로 공표되지 않아 대상지 ${s.bjd}의 관할 행정동 기준`,...(nr.length?[`주2) 행정구역 개편: ${nr.map(r=>`${r.n}(${r.note.replace('행정구역 개편: ','')})`).join(', ')}`]:[])]})();
   const exPP=(c,lab)=>[1,2].map(k=>c['타입'+k]===lab?c[`타입${k}_전용평당가`]:null).find(v=>v!=null)??null;
   const cxRows=s.cx.flatMap(c=>{const hi=s.bjds.includes(c['법정동']),y=hi;
     const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],exPP(c,c['타입'+k]),rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,null,'']);
@@ -188,7 +188,7 @@ function report(){
     return ty.map((t,k)=>k?{hi,y,cont:true,c:t}:{hi,y,span:ty.length,c:[...head,...t]})});
   const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chg(tv[yA]['세대수'],tv[yZ]['세대수'])}함`
               :tg&&tv[yA]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명, 세대수는 ${fmt(tv[yA]['세대수'])}세대임(행정구역 개편으로 ${ymT(yZ)}과 비교 불가)`:`■ 대상지 ${dn} 인구 자료가 없음`;
-  const dLine=tsup5?`■ 대상지 법정동 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지 법정동 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
+  const dLine=tsup5?`■ 대상지 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
   const gsup5=s.supY.reduce((a,b)=>a+b.gsup,0),gn=s.cx.filter(c=>c._gu===s.guT).length;
   const gLine=gsup5?`■ 대상지가 속한 ${s.guT}에서는 같은 기간 ${gn}개 단지 ${fmt(gsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(gsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 ${s.guT}에서는 같은 기간 분양세대가 없음(0세대)`;
   // 3. 실거래가
@@ -204,11 +204,11 @@ function report(){
     '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
   const bjTxt=s.bjd;
   const trSec=per?{h:`2. ${s.unit} 최근 1년 실거래가 현황(${rtL(per)})`,
-    lines:[tD.length?`■ 대상지 법정동(${bjTxt}) 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 법정동(${bjTxt})에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
+    lines:[tD.length?`■ 대상지 ${bjTxt} 최근 1년 대표거래 전용 평당가는 ${tD[0].n} ${fmt(tD[0].pp)}만원이 가장 높음`:`■ 대상지 ${bjTxt}에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
            ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pp)}만원(전용 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pp,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
-    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd}(법정동) Top10`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
-            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
+    tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd} Top10 단지`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp},
+            {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 단지`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
              notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],src:SRC.rt+', '+SRC.sp}]}:null;
   const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
@@ -231,7 +231,7 @@ function report(){
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
          notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],
          src:SRC.sup+', '+SRC.sp},
-        {title:'2) 동별 분양세대',head:['읍면동(법정동)',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
+        {title:'2) 동별 분양세대',head:['법정동',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
          notes:['주1) 분양세대=일반공급+특별공급, 분양이 있었던 법정동만 표기','주2) 1순위 평균경쟁률 1 미달 단지는 적색 표기'],src:SRC.sup},
         {title:'3) 미분양현황',head:['구분',...unC.map((ym,i)=>i<unC.length-1?"'"+ym.slice(2,4):"'"+ym.slice(2,4)+'.'+ym.slice(4)),'증감률(%)'],ws:[2.4,...unC.map(()=>1.3),1.3],lc:1,
@@ -263,7 +263,7 @@ function render(){
   const pc=pct(dp,dp0),hc=pct(dh,dh0),cpc=pct(s.tot[y0]['인구'],s.tot[yN]['인구']),chc=pct(s.tot[y0]['세대수'],s.tot[yN]['세대수']);
   const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uNow=s.unRow(s.un)[0],uPrev=s.unRow(s.un)[1];
   const cl=v=>v==null?'':v>=0?'up':'dn';
-  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}(법정동)`;
+  $('#where').textContent=`대상지 ${s.sido} ${s.unit} ${s.gd}`;
   $('#kpis').className='';$('#kfoot').textContent='';
   $('#kpis').innerHTML=`<p class="sumh">요약결론</p><ul class="sum">${R.summary.map(t=>{const k=t.indexOf(':');return `<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`}).join('')}</ul>`;
   const P=t=>`<p class="b">${esc(t)}</p>`,N=t=>`<p class="note">${esc(t)}</p>`,SR=t=>`<p class="src">※출처: ${esc(t)}</p>`;
@@ -299,7 +299,7 @@ function paint(svg){const c=figs.get(svg);if(!c)return;const W=svg.clientWidth,H
   const bl=[];
   c.bars.forEach((v,i)=>{const x=L+i*bw,h=Math.max(2,T+ih-yB(v??BA.min));const inside=h>34;bl[i]=inside?T+ih-8:T+ih-h-6;
     const hv=c.hl?.[i]||0,hh=hv?Math.max(2,T+ih-yB(hv)):0,tin=c.hl&&(h-hh)>26;if(c.hl)bl[i]=tin?T+ih-h+17:T+ih-h-6;
-    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/>${hh?`<rect x="${x+bw*.14}" y="${T+ih-hh}" width="${bw*.72}" height="${hh}" fill="#E0A400"/>${hh>13?`<text x="${x+bw/2}" y="${T+ih-3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${css('--ink')}">${k(hv)}</text>`:''}`:''}<text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${c.hl?(tin?'#fff':css('--ink')):inside?'#fff':css('--ink')}">${k(v??0)}</text>
+    g+=`<rect x="${x+bw*.14}" y="${T+ih-h}" width="${bw*.72}" height="${h}" fill="${css('--tl')}"/>${hh?`<rect x="${x+bw*.14}" y="${T+ih-hh}" width="${bw*.72}" height="${hh}" fill="#E0A400"/>${hh>13?`<text x="${x+bw/2}" y="${T+ih-3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${css('--ink')}">${k(hv)}</text>`:''}`:''}<text x="${x+bw/2}" y="${bl[i]}" text-anchor="middle" font-size="${bw<90?10.5:12}" font-weight="700" fill="${c.hl?(tin?'#fff':css('--ink')):inside?'#fff':css('--ink')}">${c.hl&&v?'총 ':''}${k(v??0)}</text>
     <text x="${x+bw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${esc(c.labels[i])}</text>`});
   if(!c.line){svg.innerHTML=g;return}
   const pts=c.line.map((v,i)=>v==null?null:[L+i*bw+bw/2,yL(v)]);
@@ -367,11 +367,11 @@ function chartXml(c){const {BA,LA}=axes(c),n=c.labels.length,col=(L)=>`Sheet1!$$
   const strCache=a=>`<c:strCache><c:ptCount val="${a.length}"/>${a.map((v,i)=>`<c:pt idx="${i}"><c:v>${xe(v)}</c:v></c:pt>`).join('')}</c:strCache>`;
   const numCache=a=>`<c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="${a.length}"/>${a.map((v,i)=>v==null?'':`<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}</c:numCache>`;
   const cat=`<c:cat><c:strRef><c:f>${col('A')}</c:f>${strCache(c.labels)}</c:strRef></c:cat>`;
-  const dl=(pos,clr,b)=>`<c:dLbls><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${txPr(c.small?600:800,clr,b)}<c:dLblPos val="${pos}"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`;
+  const dl=(pos,clr,b,nf='#,##0')=>`<c:dLbls><c:numFmt formatCode="${xe(nf)}" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${txPr(c.small?600:800,clr,b)}<c:dLblPos val="${pos}"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`;
   const valAx=(id,cross,pos,A,grid,crosses)=>`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/><c:max val="${A.max}"/><c:min val="${A.min}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid?'<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>':''}<c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txPr(800,'808080')}<c:crossAx val="${cross}"/><c:crosses val="${crosses}"/><c:crossBetween val="between"/><c:majorUnit val="${A.step}"/></c:valAx>`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${c.title?`<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>${rpr(1000,"000000",true)}</a:pPr><a:r><a:rPr lang="ko-KR" sz="1000" b="1"><a:latin typeface="${F}"/><a:ea typeface="${F}"/></a:rPr><a:t>${xe(c.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`:'<c:autoTitleDeleted val="1"/>'}<c:plotArea><c:layout/>
-<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${c.hl?dl('outEnd','000000',true):dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser>${c.hl?`<c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Sheet1!$${c.line?'D':'C'}$1</c:f>${strCache([c.hlName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="E0A400"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','000000',true)}${cat}<c:val><c:numRef><c:f>${col(c.line?'D':'C')}</c:f>${numCache(c.hl.map(v=>v||null))}</c:numRef></c:val></c:ser>`:''}<c:gapWidth val="${c.small?30:90}"/>${c.hl?'<c:overlap val="100"/>':''}<c:axId val="5101"/><c:axId val="5102"/></c:barChart>
+<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f>${strCache([c.barName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="009999"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${c.hl?dl('inEnd','FFFFFF',true,'"총 "#,##0'):dl('inBase','FFFFFF',true)}${cat}<c:val><c:numRef><c:f>${col('B')}</c:f>${numCache(c.bars)}</c:numRef></c:val></c:ser>${c.hl?`<c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Sheet1!$${c.line?'D':'C'}$1</c:f>${strCache([c.hlName])}</c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="E0A400"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>${dl('inBase','000000',true)}${cat}<c:val><c:numRef><c:f>${col(c.line?'D':'C')}</c:f>${numCache(c.hl.map(v=>v||null))}</c:numRef></c:val></c:ser>`:''}<c:gapWidth val="${c.small?30:90}"/>${c.hl?'<c:overlap val="100"/>':''}<c:axId val="5101"/><c:axId val="5102"/></c:barChart>
 ${c.line?`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f>${strCache([c.lineName])}</c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${c.gray?'808080':'C8341F'}"/></a:solidFill></a:ln></c:spPr></c:marker>${dl('t',c.gray?'404040':'C8341F',true)}${cat}<c:val><c:numRef><c:f>${col('C')}</c:f>${numCache(c.line)}</c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="5103"/><c:axId val="5104"/></c:lineChart>`:''}
 <c:catAx><c:axId val="5101"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>${txPr(900,'404040')}<c:crossAx val="5102"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>
 ${valAx(5102,5101,'l',BA,true,'autoZero')}
