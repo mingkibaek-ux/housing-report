@@ -230,9 +230,8 @@ function report(){
           :s.rows.map(r=>({hi:r.hi,y:r.hi,c:[r.n+(r.hi?' (관할)':''),...popVals(r,k)]}))),
           {hi:true,c:[...(s.hasGu?['합계','']:['합계']),...popVals(totR,k)]}],notes,src:SRC.pop});
   const revN=(()=>{const nr=s.rows.filter(r=>r.note);return [`주1) 인구·세대수는 법정동 단위로 공표되지 않아 대상지 ${s.bjd}의 관할 행정동 기준`,...(nr.length?[`주2) 행정구역 개편: ${nr.map(r=>`${r.n}(${r.note.replace('행정구역 개편: ','')})`).join(', ')}`]:[])]})();
-  const exPP=(c,lab)=>[1,2].map(k=>c['타입'+k]===lab?c[`타입${k}_전용평당가`]:null).find(v=>v!=null)??null;
   const cxRows=s.cx.flatMap(c=>{const hi=s.bjds.includes(c['법정동']),y=hi;
-    const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],exPP(c,c['타입'+k]),rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,null,'']);
+    const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,'']);
     const head=[c['모집공고일'].replace(/^\d\d(\d\d)-(\d\d)-\d\d$/,"'$1.$2"),(c['법정동']||'미상'),c['단지명'],c['시공사_시평'],c['총공급세대']];
     return ty.map((t,k)=>k?{hi,y,cont:true,c:t}:{hi,y,span:ty.length,c:[...head,...t]})});
   const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chg(tv[yA]['세대수'],tv[yZ]['세대수'])}함`
@@ -276,7 +275,7 @@ function report(){
        charts:[{id:3,title:s.guT?s.unit:'',labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.sup),line:uR.slice().reverse(),barName:'분양세대(세대, 좌)',lineName:'미분양(호, 우)',barZero:true,hl:supC.map(r=>r.tsup),hlName:`대상지(${s.bjd})`},...(s.guT?[{id:4,title:`${s.unit} ${s.guT}`,labels:supC.map((r,i)=>"'"+r.y.slice(2)+(i===supC.length-1?'(YTD)':'')),bars:supC.map(r=>r.gsup),line:null,barName:'분양세대(세대)',barZero:true}]:[])],
        chartNotes:[`주1) 분양세대=일반공급+특별공급, 모집공고일 연도 기준('${D.meta['공급최신'].slice(2,4)}은 ${lastSup} 공고분까지). 미분양은 각 연도 12월말 기준('${s.unYm[0].slice(2,4)}은 ${+s.unYm[0].slice(4)}월말)`,...(s.guT?[`주2) 미분양은 시 단위로만 공표되어 ${s.guT} 그래프는 분양세대만 표시`]:[])],chartSrc:SRC.sup+', '+SRC.uns,
        tables:[
-        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],mc:{t:2,m:[0,1,3,4],k:{5:'',6:'공급',7:'전용',8:'경쟁률'},u:{4:'세대',6:'만원',7:'만원'}},wrap:[2,3],
+        {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.85,2.35,2.2,0.9,0.8,1.0,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],mc:{t:2,m:[0,1,3,4],k:{5:'',6:'공급',7:'경쟁률'},u:{4:'세대',6:'만원'}},wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
          notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재',...(s.cx.some(c=>c['동_추정'])?['주4) 공고 주소에 법정동이 없는 택지지구 단지는 지구·역 이름으로 법정동을 추정함']:[]),...(s.cx.some(c=>!c['법정동'])?[`주${s.cx.some(c=>c['동_추정'])?5:4}) '미상'은 공고 주소로 법정동을 확인할 수 없는 단지(${s.unit} 합계에는 포함)`]:[])],
          src:SRC.sup+', '+SRC.sp},
