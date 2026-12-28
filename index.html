@@ -150,7 +150,7 @@ async function load(){
 function fill(sel,arr,lab){sel.innerHTML=arr.map(v=>`<option value="${esc(v)}">${esc(lab?lab(v):v)}</option>`).join('')}
 const gmap=()=>D.regions[$('#sSido').value]?.[$('#sUnit').value]?.['구']||{},G=d=>{const g=gmap()[d];return g?g+' '+d:d};
 function onSido(u,d){const units=Object.keys(D.regions[$('#sSido').value]).sort((a,b)=>a.localeCompare(b,'ko'));fill($('#sUnit'),units);$('#sUnit').value=u&&units.includes(u)?u:units[0];onUnit(d)}
-const GB=b=>{const r=D.regions[$('#sSido').value]?.[$('#sUnit').value];const g=(r?.['법정동']?.[b]||[]).map(h=>gmap()[h]).find(Boolean);return g?g+' '+b:b};
+const GB=b=>{const r=D.regions[$('#sSido').value]?.[$('#sUnit').value];const g=(r?.['법정동']?.[b]||[]).map(h=>gmap()[h]).find(Boolean);return g&&!String(b).startsWith(g+' ')?g+' '+b:b};
 function onUnit(d){const sd=$('#sSido').value,u=$('#sUnit').value;
   const dongs=Object.keys(D.regions[sd][u]['법정동']).sort((a,b)=>GB(a).localeCompare(GB(b),'ko'));
   fill($('#sDong'),dongs,GB);$('#sDong').value=d&&dongs.includes(d)?d:dongs[0];render()}
@@ -160,7 +160,7 @@ $('#sDong').addEventListener('change',render);
 
 function build(){
   const sido=$('#sSido').value,unit=$('#sUnit').value,bjd=$('#sDong').value;
-  const reg=D.regions[sido][unit];const nz=n=>String(n).replace(/·/g,'.').replace(/제(\d+동)$/,'$1');
+  const reg=D.regions[sido][unit];const nz=n=>String(n).replace(/[·.]/g,'').replace(/제+(?=\d)/g,'');
   const bjds=[bjd],hl=(reg['법정동'][bjd]||[]).map(nz);                 // 대상지 = 법정동, 인구만 관할 행정동
   const gd=GB(bjd),hasGu=Object.keys(gmap()).length>0;
   const yms=D.meta['인구기준'].slice().reverse();               // 최근연도 왼쪽
@@ -265,7 +265,7 @@ function report(){
        tables:[
         {title:'1) 분양단지 목록',head:['공고','동','단지명','시공사(시평순위)','분양세대','주요타입','공급 평당가(만원)','전용 평당가(만원)','1순위 경쟁률'],ws:[0.75,0.8,2.1,2.0,0.9,0.8,0.95,0.95,0.95],lc:4,merge:5,yTo:99,plain:true,cc:[0,1,5],mc:{t:2,m:[0,1,3,4],k:{5:'',6:'공급',7:'전용',8:'경쟁률'},u:{4:'세대',6:'만원',7:'만원'}},wrap:[2,3],
          rows:cxRows,empty:"■ '22년 이후 청약홈 APT 분양 공고가 없음",
-         notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재'],
+         notes:['주1) 분양세대=일반공급+특별공급, 주요타입: 평형별로 세대가 가장 많은 타입(동일면적 타입 중복 제외)','주2) 1순위 경쟁률이 1 미만(미달)인 타입은 적색으로 표시','주3) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재',...(s.cx.some(c=>c['동_추정'])?['주4) 공고 주소에 법정동이 없는 택지지구 단지는 지구·역 이름으로 법정동을 추정함']:[]),...(s.cx.some(c=>!c['법정동'])?[`주${s.cx.some(c=>c['동_추정'])?5:4}) '미상'은 공고 주소로 법정동을 확인할 수 없는 단지(${s.unit} 합계에는 포함)`]:[])],
          src:SRC.sup+', '+SRC.sp},
         {title:'2) 동별 분양세대',head:['법정동',...yrsC.map(y=>"'"+y.slice(2)),'합계'],ws:[1.7,...yrsC.map(()=>1.3),1.45],lc:1,
          rows:[...s.matS.map(r=>({hi:r.hi,y:r.hi,c:[r.d+(r.hi?' (대상지)':''),...r.v.map((v,k)=>split(v,r.vr[k])).reverse(),split(r.t,r.tr)]})),{hi:true,c:['합계',...supC.map(r=>split(r.sup,r.sr)),split(sup5,supC.reduce((a,b)=>a+b.sr,0))]}],
