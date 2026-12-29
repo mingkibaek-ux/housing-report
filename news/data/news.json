@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-30T08:22+09:00",
+"checked": "2026-12-30T08:50+09:00",
 "feeds": 65,
 "ok": 65,
 "items": [
@@ -10,6 +10,14 @@
 "t": "동탄 집값 올해 31.6% 뛰었다… 매매·전세 상승률 전국 1위",
 "s": "조선일보",
 "u": "https://www.chosun.com/economy/real_estate/2026/12/30/HE3TOMTBHBQWEODCGNQTQOJQGU/"
+},
+{
+"p": "dongtan",
+"d": "2026-12-30",
+"c": "시장·금융",
+"t": "“이달엔 월급만큼, 내년 초 연봉 절반” 13억 집이 18억 된 동탄, 또 돈 풀린다 [부동산360]",
+"s": "헤럴드경제",
+"u": "https://biz.heraldcorp.com/article/10983302"
 },
 {
 "p": "radice",
