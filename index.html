@@ -211,7 +211,13 @@ function build(){
 const SRC={rt:'국토교통부 아파트·오피스텔 매매 실거래가, 공동주택관리정보시스템(K-apt)',pop:'행정안전부 주민등록 인구 및 세대현황(행정동별)',sup:'한국부동산원 청약홈 APT 분양정보·청약경쟁률',sp:'2026 시공능력평가(국토교통부)',uns:'국토교통부 미분양주택현황보고(KOSIS)'};
 function report(){
   const s=S,yA=s.yms[0],yZ=s.yms.at(-1),t0=s.tot[yA],tN=s.tot[yZ];
-  const chg=(a,b)=>{const p=pct(a,b);if(p==null||isNaN(p))return '비교 불가';const v=fmt(Math.abs(p),1);return p>0?`${v}% 증가`:p<0?`${v}% 감소`:'변동 없음'};
+  const chg=(a,b)=>{const p=pct(a,b);if(p==null||isNaN(p))return '비교할 수 없음';const v=fmt(Math.abs(p),1);return p===0?'변동 없음':v==='0.0'?'거의 변동 없음':p>0?`${v}% 증가`:`${v}% 감소`};
+  // 문장 끝·연결형: '4.4% 증가함'/'변동이 없음', '4.4% 증가했으며'/'변동이 없으며' (예: '변동 없음함' 같은 표현 방지)
+  const endV=t=>t==='거의 변동 없음'?'거의 변동이 없음':t==='변동 없음'?'변동이 없음':/호 증가$/.test(t)||/[증감][가소]$/.test(t)?t+'함':t;
+  const midV=t=>t==='거의 변동 없음'?'거의 변동이 없으며':t==='변동 없음'?'변동이 없으며':t==='비교할 수 없음'?'비교할 수 없으며':/[증감][가소]$/.test(t)?t+'했으며':t+'이며';
+  const chgE=(a,b)=>endV(chg(a,b)),chgM=(a,b)=>midV(chg(a,b));
+  const ro=w=>{const h=[...String(w)].reverse().find(ch=>ch>='가'&&ch<='힣');if(!h)return w+'로';const j=(h.charCodeAt(0)-0xAC00)%28;return w+(j===0||j===8?'로':'으로')};   // 받침 없음·ㄹ → 로
+  const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};   // 받침 → 은/는
   const ymT=ym=>ym.endsWith('12')&&ym!==LASTPOP&&ym!==s.unYm[0]?`'${ym.slice(2,4)}년말`:`'${ym.slice(2,4)}.${ym.slice(4)}`;
   const lastSup=D.meta['공급최신'].replace(/^\d\d(\d\d)-(\d\d)-(\d\d)$/,"'$1.$2.$3");
   const sup5=s.supY.reduce((a,b)=>a+b.sup,0),tsup5=s.supY.reduce((a,b)=>a+b.tsup,0),uR=s.unRow(s.un),uSido=s.unRow(s.unS);
@@ -234,11 +240,11 @@ function report(){
     const ty=[1,2].filter(k=>c['타입'+k]).map(k=>[c['타입'+k],c[`타입${k}_평당가`],rateCell(c[`타입${k}_경쟁률`])]);if(!ty.length)ty.push(['-',null,'']);
     const head=[c['모집공고일'].replace(/^\d\d(\d\d)-(\d\d)-\d\d$/,"'$1.$2"),(c['법정동']||'미상'),c['단지명'],c['시공사_시평'],c['총공급세대']];
     return ty.map((t,k)=>k?{hi,y,cont:true,c:t}:{hi,y,span:ty.length,c:[...head,...t]})});
-  const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chg(tv[yA]['세대수'],tv[yZ]['세대수'])}함`
-              :tg&&tv[yA]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명, 세대수는 ${fmt(tv[yA]['세대수'])}세대임(행정구역 개편으로 ${ymT(yZ)}과 비교 불가)`:`■ 대상지 ${dn} 인구 자료가 없음`;
-  const dLine=tsup5?`■ 대상지 ${bjL}은 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지 ${bjL}은 같은 기간 분양세대가 없음(0세대)`;
+  const tLine=tg&&tv[yA]&&tv[yZ]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명으로 ${ymT(yZ)}(${fmt(tv[yZ]['인구'])}명) 대비 ${chg(tv[yA]['인구'],tv[yZ]['인구'])}, 세대수는 ${fmt(tv[yA]['세대수'])}세대로 ${ymT(yZ)}(${fmt(tv[yZ]['세대수'])}세대) 대비 ${chgE(tv[yA]['세대수'],tv[yZ]['세대수'])}`
+              :tg&&tv[yA]?`■ 대상지 ${dn} 인구는 ${ymT(yA)} 기준 ${fmt(tv[yA]['인구'])}명, 세대수는 ${fmt(tv[yA]['세대수'])}세대임(행정구역 개편으로 ${ymT(yZ)}과 비교할 수 없음)`:`■ 대상지 ${dn} 인구 자료가 없음`;
+  const dLine=tsup5?`■ 대상지 ${jo(bjL,'은','는')} 같은 기간 ${fmt(tsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(tsup5/sup5*100,1)}%를 차지함`:`■ 대상지 ${bjL}에서는 같은 기간 분양된 세대가 없음`;
   const gsup5=s.supY.reduce((a,b)=>a+b.gsup,0),gn=s.cx.filter(c=>c._gu===s.guT).length;
-  const gLine=gsup5?`■ 대상지가 속한 ${s.guT}에서는 같은 기간 ${gn}개 단지 ${fmt(gsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(gsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 ${s.guT}에서는 같은 기간 분양세대가 없음(0세대)`;
+  const gLine=gsup5?`■ 대상지가 속한 ${s.guT}에서는 같은 기간 ${gn}개 단지 ${fmt(gsup5)}세대가 분양되어 ${s.unit} 전체 분양세대의 ${fmt(gsup5/sup5*100,1)}%를 차지함`:`■ 대상지가 속한 ${s.guT}에서는 같은 기간 분양된 세대가 없음`;
   // 3. 실거래가
   // 공급 평당가: 건축물대장 공급면적이 Top10 후보의 95% 이상 확보되면 공급 기준으로 자동 전환(그 전엔 전용 기준)
   const SQ=String(D.trade.meta?.['공급면적_우선']||'0/1').split('/').map(Number),SUPM=SQ[1]>0&&SQ[0]/SQ[1]>=0.95,PL=SUPM?'공급':'전용';
@@ -250,25 +256,23 @@ function report(){
   const top=a=>a.slice().sort((x,y)=>y.pv-x.pv).slice(0,10);
   const tD=top(TR.filter(r=>s.bjds.includes(r.bb))),tS=top(TR);
   const trHead=['구분','단지명','입주년도','시공사(시평)','세대수','전용㎡','층수',`${PL} 평당가(만원)`,'거래일자'],trWs=[0.8,2.85,0.85,1.6,0.75,0.85,0.65,1.0,1.1];
-  const trNotes=[`주1) 최근 1년(${rtL(per)}) 매매 실거래 중 단지별 대표거래 1건: 아파트는 전용 84㎡(없으면 59㎡, 그 외 84㎡에 가장 가까운 면적), 오피스텔은 거래가 가장 많은 면적 기준`,
-    '주2) 9~10층 거래 우선(없으면 3층 이상, 1~2층·최고층 제외), 단지·면적별 1년 내 최고가·최저가 제외 후 가장 최근 거래',
-    '주3) 평당가는 전용면적 기준(거래금액 ÷ 전용면적(평)), 시공사 괄호는 2026 시공능력평가 순위(100위 밖은 생략)'];
   const bjTxt=s.bjd;
   const trSec=per?{h:`2. ${s.unit} 최근 1년 실거래가 현황(${rtL(per)})`,
-    lines:[tD.length?`■ 대상지 ${bjTxt} 최근 1년 대표거래 ${PL} 평당가는 ${tD[0].n} ${fmt(tD[0].pv)}만원이 가장 높음`:`■ 대상지 ${bjTxt}에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
-           ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].n}(${tS[0].b}) ${fmt(tS[0].pv)}만원(${PL} 평당)이 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pv,0)/tS.length))}만원임`]:[])],
+    lines:[tD.length?`■ 대상지 ${bjTxt}에서는 최근 1년 대표거래 기준 ${tD[0].n}의 ${PL} 평당가가 ${fmt(tD[0].pv)}만원으로 가장 높음`:`■ 대상지 ${bjTxt}에는 최근 1년 아파트·오피스텔 매매 거래가 없음`,
+           ...(tS.length?[`■ ${s.unit} 전체에서는 ${tS[0].b} ${tS[0].n}의 ${PL} 평당가가 ${fmt(tS[0].pv)}만원으로 가장 높고, 상위 10개 단지 평균은 ${fmt(Math.round(tS.reduce((a,r)=>a+r.pv,0)/tS.length))}만원임`]:[])],
     charts:[],chartNotes:[],chartSrc:'',
     tables:[{sn:`실거래_${s.bjd} Top10`,title:`1) ${s.gd} Top10 단지`,head:trHead,ws:trWs,lc:2,wrap:[1],cc:[0,2,6,8],mc:{t:1,m:[0,2,3,4],k:{5:'전용',6:'',7:PL+' 평당',8:''},u:{2:' 입주',4:'세대',5:'㎡',7:'만원'}},rows:tD.map(r=>trRow(r,false)),empty:'■ 최근 1년 매매 거래 없음',notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재',...(SUPM?[`주3) 공급 평당가=거래금액÷건축물대장 공급면적(아파트 전용+주거공용, 오피스텔 전용+공용 계약면적)${NOSA?`, 대장에서 면적을 확인하지 못한 ${fmt(NOSA)}개 단지는 제외`:''}`]:[])],src:SRC.rt+(SUPM?', 국토교통부 건축물대장':'')+', '+SRC.sp},
             {sn:`실거래_${s.unit} Top10`,title:`2) ${s.unit} Top10 단지`,head:[trHead[0],trHead[1],'법정동',...trHead.slice(2)],ws:[trWs[0],trWs[1]-0.35,1.05,...trWs.slice(2).map((w,i)=>i===1?w-0.15:w)],lc:3,wrap:[1,2],cc:[0,2,3,7,9],mc:{t:1,m:[0,2,3,4,5],k:{6:'전용',7:'',8:PL+' 평당',9:''},u:{3:' 입주',5:'세대',6:'㎡',8:'만원'}},rows:tS.map(r=>trRow(r,s.bjds.includes(r.bb),true)),empty:'■ 최근 1년 매매 거래 없음',
              notes:['주1) 단지별 대표거래: 전용 84㎡·9~10층 우선, 1년 최고·최저가 제외 후 최근 거래','주2) 시공사 괄호는 2026 시공능력평가 순위이며, 100위 외는 미기재',...(SUPM?[`주3) 공급 평당가=거래금액÷건축물대장 공급면적(아파트 전용+주거공용, 오피스텔 전용+공용 계약면적)${NOSA?`, 대장에서 면적을 확인하지 못한 ${fmt(NOSA)}개 단지는 제외`:''}`]:[])],src:SRC.rt+(SUPM?', 국토교통부 건축물대장':'')+', '+SRC.sp}]}:null;
-  const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b);
+  const uc=(a,b)=>!b?(a?`${fmt(a)}호 증가`:'변동 없음'):chg(a,b),ucE=(a,b)=>endV(uc(a,b));
   const uLine=()=>{if(uR[0]==null)return '■ 미분양 통계가 없는 지역임';
-    if(uR.every(v=>!v))return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 0호로, ${ymT(s.unYm.at(-1))} 이후 미분양이 없음`;
-    return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])}(${fmt(uR[1])}호) 대비 ${uc(uR[0],uR[1])}, ${ymT(s.unYm.at(-1))}(${fmt(uR.at(-1))}호) 대비 ${uc(uR[0],uR.at(-1))}함`};
+    if(uR.every(v=>!v))return `■ ${s.unit}에는 ${ymT(s.unYm.at(-1))} 이후 ${ymT(s.unYm[0])}까지 미분양이 없음`;
+    if(uR[0]===0)return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 모두 해소되어 없음(${ymT(s.unYm[1])} ${fmt(uR[1])}호, ${ymT(s.unYm.at(-1))} ${fmt(uR.at(-1))}호)`;
+    return `■ ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])}(${fmt(uR[1])}호) 대비 ${uc(uR[0],uR[1])}, ${ymT(s.unYm.at(-1))}(${fmt(uR.at(-1))}호) 대비 ${ucE(uR[0],uR.at(-1))}`};
   const R0={dn,bjL,tv,
     secs:[
       {h:`3. ${s.unit} 인구 및 세대수`,
-       lines:[`■ ${s.unit} 인구는 ${ymT(yA)} 기준 ${fmt(t0['인구'])}명으로 ${ymT(yZ)}(${fmt(tN['인구'])}명) 대비 ${chg(t0['인구'],tN['인구'])}, 세대수는 ${fmt(t0['세대수'])}세대로 ${ymT(yZ)}(${fmt(tN['세대수'])}세대) 대비 ${chg(t0['세대수'],tN['세대수'])}함`,tLine],
+       lines:[`■ ${s.unit} 인구는 ${ymT(yA)} 기준 ${fmt(t0['인구'])}명으로 ${ymT(yZ)}(${fmt(tN['인구'])}명) 대비 ${chg(t0['인구'],tN['인구'])}, 세대수는 ${fmt(t0['세대수'])}세대로 ${ymT(yZ)}(${fmt(tN['세대수'])}세대) 대비 ${chgE(t0['세대수'],tN['세대수'])}`,tLine],
        charts:[{id:1,title:s.unit,labels:yhC,bars:ysC.map(y=>s.tot[y]['인구']),line:ysC.map(y=>s.tot[y]['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true},
                {id:2,title:dn,labels:yhC,bars:ysC.map(y=>dv(y)['인구']),line:ysC.map(y=>dv(y)['세대수']),barName:'인구(명, 좌)',lineName:'세대수(세대, 우)',barZero:false,gray:true}],
        chartNotes:[],chartSrc:SRC.pop,
@@ -292,14 +296,13 @@ function report(){
   R0.secs.sort((a,b)=>parseInt(a.h)-parseInt(b.h));
   // 요약 3줄(1. 분양 2. 실거래 3. 인구)
   const shr=sup5?fmt(tsup5/sup5*100,1):'0';
-  const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};   // 받침 → 은/는
   const per5=`'22.01~${lastSup.slice(0,6)}`;
-  const sm1=`1. 분양현황: 최근 5년(${per5}) ${s.unit} ${s.cx.length}개 단지 ${fmt(sup5)}세대 분양되었으며 `+(tsup5?`대상지가 속한 ${jo(s.bjd,'은','는')} ${fmt(tsup5)}세대(${shr}%) 분양됨.`:`대상지가 속한 ${jo(s.bjd,'은','는')} 같은 기간 분양이 없음.`)
-    +(uR[0]!=null?` ${s.unit}의 미분양 세대는 ${ymT(s.unYm[0])}기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])} 대비 ${uc(uR[0],uR[1])}함.`:'');
+  const sm1=`1. 분양현황: 최근 5년(${per5}) ${s.unit}에서 ${s.cx.length}개 단지 ${fmt(sup5)}세대가 분양되었으며, `+(tsup5?`대상지 ${s.bjd}에서는 ${fmt(tsup5)}세대(${shr}%)가 분양됨.`:`대상지 ${s.bjd}에서는 같은 기간 분양이 없었음.`)
+    +(uR[0]==null?'':uR[0]===0?` ${s.unit}에는 ${ymT(s.unYm[0])} 기준 미분양이 없음${uR[1]?`(${ymT(s.unYm[1])} ${fmt(uR[1])}호 모두 해소)`:''}.`:` ${s.unit} 미분양은 ${ymT(s.unYm[0])} 기준 ${fmt(uR[0])}호로 ${ymT(s.unYm[1])} 대비 ${ucE(uR[0],uR[1])}.`);
   const same=tD.length&&tS.length&&tD[0].n===tS[0].n&&tD[0].b===tS[0].b;
-  const sm2=!per?'2. 실거래가: 자료 없음':`2. 실거래가: 최근 1년(${rtL(per)}) `+(tD.length?`${s.bjd} 최고가 단지는 ${tD[0].n}(${PL} 평당가 ${fmt(tD[0].pv)}만원)이며, `:`${jo(s.bjd,'은','는')} 최근 1년 매매 거래가 없으며, `)
-    +(!tS.length?`${s.unit} 거래도 없음.`:same?`${s.unit} 최고가 단지 또한 ${tS[0].n}임.`:`${s.unit} 최고가 단지는 ${tS[0].n}임(${PL} 평당가 ${fmt(tS[0].pv)}만원).`);
-  const sm3=`3. 인구 및 세대: ${s.unit} 인구는 ${ymT(yA)}기준 ${fmt(t0['인구'])}명이며(${ymT(yZ)} 대비 ${chg(t0['인구'],tN['인구'])})`+(tv[yA]&&tv[yZ]?`, 관할 행정동은(${hdL}) ${fmt(tv[yA]['인구'])}명(${chg(tv[yA]['인구'],tv[yZ]['인구'])})함.`:'.');
+  const sm2=!per?'2. 실거래가: 자료 없음':`2. 실거래가: 최근 1년(${rtL(per)}) `+(tD.length?`${s.bjd} 최고가 단지는 ${ro(tD[0].n)} ${PL} 평당가 ${fmt(tD[0].pv)}만원이며, `:`${s.bjd}에서는 매매 거래가 없었으며, `)
+    +(!tS.length?`${s.unit} 전체에도 거래가 없었음.`:same?`${s.unit} 전체에서도 가장 높음.`:`${s.unit} 전체 최고가 단지는 ${tS[0].b} ${ro(tS[0].n)} ${PL} 평당가 ${fmt(tS[0].pv)}만원임.`);
+  const sm3=`3. 인구 및 세대: ${s.unit} 인구는 ${ymT(yA)} 기준 ${fmt(t0['인구'])}명으로 ${ymT(yZ)} 대비 ${tv[yA]&&tv[yZ]?chgM(t0['인구'],tN['인구'])+`, 대상지 관할 행정동(${hdL}) 인구는 ${fmt(tv[yA]['인구'])}명으로 같은 기간 ${chgE(tv[yA]['인구'],tv[yZ]['인구'])}.`:chgE(t0['인구'],tN['인구'])+'.'}`;
   R0.summary=[sm1,sm2,sm3];
   return R0;
 }
@@ -343,7 +346,8 @@ const niceStep=r=>{const p=10**Math.floor(Math.log10(r||1));return [1,2,2.5,5,10
 function axis(lo,hi,fl,fh,zero){
   lo=Math.max(0,lo);if(zero){lo=0;fl=0}let span=hi-lo;if(span<=0)span=Math.max(1,hi*.04);
   let tot=span/(fh-fl),st=niceStep(tot/4),mn=zero?0:Math.floor((lo-fl*tot)/st)*st,mx;
-  if(mn<=0){mn=0;st=niceStep(hi/fh/4);mx=Math.max(st*2,Math.ceil(hi/fh/st)*st)}
+  if(mn<=0){mn=0;st=niceStep(Math.max(hi,1)/fh/4);mx=Math.max(st*2,Math.ceil(Math.max(hi,1)/fh/st)*st)}
+  if(!(st>0)||!isFinite(st))st=1;if(!isFinite(mn))mn=0;if(!(mx>mn)||!isFinite(mx))mx=mn+st*2;   // 값이 모두 0인 그래프(예: 인구 없는 수복지역) 보호
   else mx=Math.max(mn+st*2,Math.ceil((hi+(1-fh)*tot)/st)*st);
   const ticks=[];for(let v=mn;v<=mx+st/2;v+=st)ticks.push(v);return{min:mn,max:mx,step:st,ticks}}
 function axes(c){const bv=c.bars.filter(x=>x!=null),lv=(c.line||[]).filter(x=>x!=null);
