@@ -30,3 +30,4 @@ guwol https://www.hankyung.com/article/202607306057i
 chungju https://www.jbnews.com/news/articleView.html?idxno=1518998
 jeju https://www.jejusori.net/news/articleView.html?idxno=509716
 yongsan https://www.dpnews.co.kr/news/articleView.html?idxno=2967
+hangdong https://www.coldchainnews.kr/news/article.html?no=29300
