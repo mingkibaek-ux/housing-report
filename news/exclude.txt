@@ -35,3 +35,6 @@ chungju https://www.jbnews.com/news/articleView.html?idxno=1519173
 pyeongtaek http://www.pttimes.com/news/articleView.html?idxno=80925
 jayang https://www.newsnjeju.com/news/articleView.html?idxno=308174
 jayang https://www.headlinejeju.co.kr/news/articleView.html?idxno=604758
+dongtan https://www.straightnews.co.kr/news/articleView.html?idxno=319048
+dongtan https://www.newsis.com/view/NISX20261231_0003931179
+dongtan https://www.newscj.com/news/articleView.html?idxno=3462214
