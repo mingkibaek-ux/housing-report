@@ -33,3 +33,5 @@ yongsan https://www.dpnews.co.kr/news/articleView.html?idxno=2967
 hangdong https://www.coldchainnews.kr/news/article.html?no=29300
 chungju https://www.jbnews.com/news/articleView.html?idxno=1519173
 pyeongtaek http://www.pttimes.com/news/articleView.html?idxno=80925
+jayang https://www.newsnjeju.com/news/articleView.html?idxno=308174
+jayang https://www.headlinejeju.co.kr/news/articleView.html?idxno=604758
